@@ -76,7 +76,6 @@ _PAT_FIELDS = re.compile(
 )
 
 
-
 def parse_extrato_lines(text: str) -> list[dict[str, Any]]:
     """Converte linhas brutas do COBOL em lista de dicts de transação."""
     records: list[dict[str, Any]] = []
@@ -152,8 +151,6 @@ def _fmt_time(t: str) -> str:
         return f"{t[:2]}:{t[2:4]}:{t[4:6]}" if len(t) == 6 else t
     except Exception:
         return t
-
-
 
 
 def export_csv(records: list[dict], path: Path) -> bool:
@@ -372,7 +369,6 @@ def export_pdf(records: list[dict], path: Path) -> bool:
     return True
 
 
-
 EXPORTERS: dict[str, Any] = {
     "csv": export_csv,
     "txt": export_txt,
@@ -422,8 +418,6 @@ def export_all(
     raw_text: str = "",
 ) -> dict[str, bool]:
     return export_formats(records, AVAILABLE_FORMATS, out_dir, stem, raw_text)
-
-
 
 
 def main() -> None:

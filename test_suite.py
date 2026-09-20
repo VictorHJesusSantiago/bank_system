@@ -78,8 +78,6 @@ def run_session(inputs: List[str], timeout: float = 30.0, delay: float = 0.07) -
     return "".join(chunks)
 
 
-
-
 @dataclass
 class TestResult:
     name: str
@@ -113,8 +111,6 @@ def check(
     return r
 
 
-
-
 def _today_prefix() -> str:
     """Account number prefix = YYYYMMDD."""
     return datetime.now().strftime("%Y%m%d")
@@ -138,7 +134,6 @@ def _make_barcode_invalid_dv() -> str:
     barcode = _make_barcode_valid()
     wrong = str((int(barcode[-1]) + 1) % 10)
     return barcode[:-1] + wrong
-
 
 
 _ACCOUNTS: List[Tuple[str, str, str, str]] = []
@@ -203,8 +198,6 @@ def _seed_accounts() -> None:
     _ACCOUNTS = found[:3]
     if len(_ACCOUNTS) < 2:
         print(f"  [WARN] Only {len(_ACCOUNTS)} accounts found after seed.")
-
-
 
 
 def test_cpf_validation() -> None:
@@ -656,8 +649,6 @@ def test_transfer_module() -> None:
 
     out = run_session(["4", "01", src, dst, "99999,00", "00", "0"])
     check("BANKTRF TED insufficient balance rejected", out, ["INSUFICIENTE"])
-
-
 
 
 def main() -> int:

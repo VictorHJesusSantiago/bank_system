@@ -28,8 +28,6 @@ def core(tmp_path):
     return bank
 
 
-
-
 def test_totp_code_cannot_be_replayed(core):
     """A janela de ±1 passo mantinha um código observado válido por 90 s."""
     user = core.security.create_user("comtotp", PASSWORD)
@@ -75,8 +73,6 @@ def test_approve_returns_the_state_it_just_wrote(core):
     assert result["payload"] == {"limite": "5000"}
 
 
-
-
 def test_monthly_recurrence_returns_to_the_contracted_day():
     """Cair em fevereiro não pode mover o vencimento em definitivo."""
     moment = "2026-01-31T10:00:00+00:00"
@@ -109,8 +105,6 @@ def test_retry_delay_grows_and_is_capped():
     assert moments[2] <= datetime.now(UTC) + timedelta(hours=1, seconds=5)
 
 
-
-
 def test_statement_is_paginated(tmp_path):
     db = BankDatabase(tmp_path / "ext.db")
     ledger = LedgerService(db)
@@ -138,8 +132,6 @@ def test_open_finance_share_limit_is_capped(tmp_path):
     result = service.share(consent, client["client_id"], "TRANSACTIONS_READ", "corr-1", {"limit": 10**9})
     assert len(result["data"]) <= OpenFinanceService.MAX_SHARE_LIMIT
     db.close_pool()
-
-
 
 
 def test_webhook_delivery_reports_sandbox_mode(tmp_path):
@@ -193,8 +185,6 @@ def test_unknown_engine_state_is_a_domain_error(tmp_path):
         advanced.transactions.transition(transaction, "AUTHORIZED")
     assert exc.value.code == "UNKNOWN_STATE"
     db.close_pool()
-
-
 
 
 def test_otlp_export_matches_the_specification():
