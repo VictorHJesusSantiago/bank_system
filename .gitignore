@@ -1,6 +1,9 @@
 bin/
 
 __pycache__/
+.pytest_cache/
+.ruff_cache/
+.testtmp-*/
 *.pyc
 *.pyo
 
