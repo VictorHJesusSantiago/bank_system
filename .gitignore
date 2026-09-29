@@ -15,3 +15,17 @@ __pycache__/
 
 .DS_Store
 Thumbs.db
+
+# Local execution and tooling output
+.env
+.env.*
+*.tmp
+.idea/
+.vscode/
+.mypy_cache/
+.venv/
+.coverage*
+htmlcov/
+!.env.example
+!.env.sample
+!.env.template
