@@ -150,7 +150,6 @@
        01  WS-ID-CTRL.
            05  WS-ID-BASE-DT         PIC 9(8).
            05  WS-ID-BASE-HR         PIC 9(6).
-           05  WS-ID-SEQ             PIC 9(1) VALUE 0.
 
        01  WS-SCAN.
            05  WS-SCAN-EMAIL         PIC X(80).
@@ -299,10 +298,6 @@
            REWRITE REG-CONTA.
 
        2500-GRAVAR-TRANS.
-           ADD 1 TO WS-ID-SEQ
-           IF WS-ID-SEQ > 9
-               MOVE 0 TO WS-ID-SEQ
-           END-IF
            COMPUTE WS-ID = WS-ID + 1
            MOVE WS-ID TO TRF-TRANS-ID
            MOVE WS-ORG-NUM TO TRF-TRANS-CONTA-ORG
