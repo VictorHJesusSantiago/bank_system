@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -11,12 +12,12 @@ from bank_core import BankingCore
 CLI = str(Path(__file__).resolve().parents[2] / "bank_core_cli.py")
 
 
-def run_cli(db_path, *args, cobol_out=None):
+def run_cli(db_path, *args, cobol_out=None, stdin=None):
     cmd = [sys.executable, CLI, "--database", str(db_path)]
     if cobol_out:
         cmd += ["--cobol-out", str(cobol_out)]
     cmd += list(args)
-    return subprocess.run(cmd, capture_output=True, text=True)
+    return subprocess.run(cmd, input=stdin, capture_output=True, text=True, cwd=db_path.parent)
 
 
 def read_cobol_out(path: Path) -> dict[str, str]:
@@ -67,6 +68,38 @@ def test_transfer_via_cli_flattens_transaction_id(tmp_path):
 
     core = BankingCore(db_path)
     assert core.ledger.account("0000000002")["ledger_balance"] == pytest.approx(10.00)
+
+
+def test_cli_reads_password_from_stdin_not_process_arguments(tmp_path):
+    db_path = tmp_path / "core.db"
+    password = "Private#Cli-Pass-2026"
+    result = run_cli(
+        db_path,
+        "create-user",
+        "cli-user",
+        "--password-stdin",
+        stdin=password + "\n",
+    )
+    assert result.returncode == 0, result.stderr
+    assert password not in result.args
+    login = run_cli(
+        db_path,
+        "login",
+        "cli-user",
+        "--password-stdin",
+        stdin=password + "\n",
+    )
+    assert login.returncode == 0, login.stderr
+    login_payload = json.loads(login.stdout)
+    assert login_payload["authenticated"] is True
+    assert "token" not in login_payload and "refresh_token" not in login_payload
+    assert (tmp_path / "BANKSESSION.TMP").exists()
+
+
+def test_cli_rejects_password_as_positional_argument(tmp_path):
+    result = run_cli(tmp_path / "core.db", "login", "cli-user", "not-a-safe-argument")
+    assert result.returncode == 2
+    assert "unrecognized arguments" in result.stderr
 
 
 def test_migrate_isam_dump_is_idempotent(tmp_path):

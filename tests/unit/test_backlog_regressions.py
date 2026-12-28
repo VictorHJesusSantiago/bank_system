@@ -1,6 +1,11 @@
 """Backlog MEDIUM/LOW da auditoria: correções de robustez e correção fina."""
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+import shutil
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 import pytest
 
@@ -19,6 +24,75 @@ from bank_openfinance import OpenFinanceService
 from bank_pix import PixService
 
 PASSWORD = "Senha#Forte2024!"
+
+
+def test_make_clean_removes_build_outputs_without_deleting_bank_data(tmp_path):
+    make = shutil.which("make")
+    if make is None:
+        pytest.skip("GNU make is required to exercise the clean target")
+
+    for name in ("BANKACCT.DAT", "BANKTRAN.DAT", "BANKAUDT.LOG", "BANKREP.TXT"):
+        (tmp_path / name).write_text("sentinel", encoding="utf-8")
+    output = tmp_path / "bin"
+    output.mkdir()
+    (output / "bankmain").write_text("build output", encoding="utf-8")
+    makefile = Path(__file__).resolve().parents[2] / "Makefile"
+
+    subprocess.run([make, "-f", str(makefile), "clean"], cwd=tmp_path, check=True, capture_output=True)
+
+    for name in ("BANKACCT.DAT", "BANKTRAN.DAT", "BANKAUDT.LOG", "BANKREP.TXT"):
+        assert (tmp_path / name).read_text(encoding="utf-8") == "sentinel"
+    assert not output.exists()
+
+
+def test_clean_recipe_only_targets_the_build_directory():
+    makefile = Path(__file__).resolve().parents[2] / "Makefile"
+    lines = makefile.read_text(encoding="utf-8").splitlines()
+    start = lines.index("clean:") + 1
+    end = next(
+        index for index in range(start, len(lines)) if lines[index] and not lines[index].startswith("\t")
+    )
+    recipe = [line.strip() for line in lines[start:end] if line.startswith("\t")]
+    assert recipe == ["rm -rf $(BINDIR)"]
+
+
+def test_concurrent_reversals_cannot_exceed_the_original_transaction(tmp_path):
+    db = BankDatabase(tmp_path / "reversal-race.db")
+    ledger = LedgerService(db)
+    ledger.create_account("9301", "owner-a", initial_balance="1000")
+    ledger.create_account("9302", "owner-b", initial_balance="200")
+    original = ledger.transfer("9301", "9302", "100", "original-transfer")
+
+    gate = Barrier(2)
+    post = ledger.post
+
+    def synchronized_post(*args, **kwargs):
+        gate.wait(timeout=10)
+        return post(*args, **kwargs)
+
+    ledger.post = synchronized_post
+
+    def reverse(key):
+        try:
+            return ledger.reverse(original, key, "100")
+        except BankError as exc:
+            return exc.code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(reverse, ("reverse-a", "reverse-b")))
+    ledger.post = post
+
+    with db.connect() as con:
+        reversed_cents = con.execute(
+            """SELECT COALESCE(SUM(CAST(json_extract(metadata,'$.reversed_cents') AS INTEGER)),0)
+               FROM ledger_transactions WHERE original_transaction_id=?""",
+            (original,),
+        ).fetchone()[0]
+    assert outcomes.count("INVALID_REVERSAL") == 1
+    assert sum(isinstance(outcome, str) and outcome != "INVALID_REVERSAL" for outcome in outcomes) == 1
+    assert reversed_cents == 10_000
+    assert ledger.account("9301")["ledger_balance_cents"] == 100_000
+    db.close_pool()
 
 
 @pytest.fixture

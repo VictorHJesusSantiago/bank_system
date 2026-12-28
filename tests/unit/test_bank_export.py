@@ -1,3 +1,4 @@
+import csv
 import json
 
 import pytest
@@ -98,6 +99,40 @@ def test_export_html(tmp_path, sample_records):
     content = path.read_text(encoding="utf-8")
     assert "<table>" in content
     assert "Deposito" in content
+
+
+@pytest.mark.component
+def test_export_html_escapes_untrusted_transaction_text(tmp_path, sample_records):
+    sample_records[0]["descricao"] = '<img src=x onerror="alert(1)">'
+    path = tmp_path / "extrato.html"
+
+    assert be.export_html(sample_records, path) is True
+    content = path.read_text(encoding="utf-8")
+    assert "&lt;img" in content
+    assert "<img src=x" not in content
+
+
+@pytest.mark.component
+def test_export_csv_neutralizes_spreadsheet_formulas(tmp_path, sample_records):
+    sample_records[0]["descricao"] = '=HYPERLINK("https://attacker.example","open")'
+    path = tmp_path / "extrato.csv"
+
+    assert be.export_csv(sample_records, path) is True
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.reader(stream, delimiter=";"))
+    assert rows[1][5].startswith("'=")
+
+
+@pytest.mark.component
+@pytest.mark.skipif(not be.HAS_EXCEL, reason="openpyxl nao instalado")
+def test_export_excel_writes_untrusted_text_as_a_string(tmp_path, sample_records):
+    sample_records[0]["descricao"] = '=HYPERLINK("https://attacker.example","open")'
+    path = tmp_path / "extrato.xlsx"
+
+    assert be.export_excel(sample_records, path) is True
+    workbook = be.openpyxl.load_workbook(path, data_only=False)
+    assert workbook["Extrato"]["F2"].data_type == "s"
+    assert workbook["Extrato"]["F2"].value == sample_records[0]["descricao"]
 
 
 @pytest.mark.component

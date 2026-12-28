@@ -194,7 +194,6 @@ bankmain: bankacct banktran bankinv bankrep bankqry banktrf bankpay bankcrm bank
 
 clean:
 	rm -rf $(BINDIR)
-	rm -f *.DAT *.DAT.* *.LOG *.LOG.* *.TXT *.idx *.dat
 
 install:
 	cp $(BINDIR)/bankmain /usr/local/bin/bankmain

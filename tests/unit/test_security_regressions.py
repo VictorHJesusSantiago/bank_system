@@ -5,9 +5,13 @@ correção passou a garantir.
 """
 
 from datetime import UTC, datetime, timedelta
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from threading import Barrier
 
 import pytest
 
+import bank_security_console
 from bank_advanced import AdvancedBanking
 from bank_core import (
     AuthenticationError,
@@ -20,6 +24,29 @@ from bank_core import (
 from bank_openfinance import OpenFinanceService
 
 PASSWORD = "Senha#Forte2024!"
+
+
+def test_admin_module_cannot_truncate_audit_log():
+    source = (Path(__file__).resolve().parents[2] / "BANKADM.cob").read_text(encoding="utf-8")
+    assert "ARQLOG" not in source
+    assert "LIMPAR-LOG" not in source
+    assert "OPEN OUTPUT" not in source
+
+
+def test_instance_lock_creation_is_atomic_and_releasable(tmp_path, monkeypatch):
+    monkeypatch.setattr(bank_security_console, "INSTANCE_LOCK", tmp_path / "BANKMAIN.LCK")
+    gate = Barrier(2)
+
+    def acquire_together():
+        gate.wait(timeout=5)
+        return bank_security_console.acquire_instance_lock()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(lambda _: acquire_together(), range(2)))
+    assert sorted(outcomes) == [0, 5]
+    assert bank_security_console.release_instance_lock() == 0
+    assert bank_security_console.acquire_instance_lock() == 0
+    assert bank_security_console.release_instance_lock() == 0
 
 
 @pytest.fixture
