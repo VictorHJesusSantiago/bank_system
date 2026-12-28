@@ -52,35 +52,35 @@
            DISPLAY '========================================'
            DISPLAY ' PERGUNTAS FREQUENTES (FAQ)'
            DISPLAY '========================================'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY 'P: Como abrir uma conta?'
            DISPLAY 'R: Acesse o menu Contas > Nova Conta.'
            DISPLAY '   Informe CPF, nome completo e senha.'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY 'P: Como fazer uma transferencia?'
            DISPLAY 'R: Menu Transferencias. Informe conta'
            DISPLAY '   destino, valor e tipo (TED/PIX/DOC).'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY 'P: Como solicitar emprestimo?'
            DISPLAY 'R: Menu Emprestimos > Solicitar.'
            DISPLAY '   Escolha o tipo e numero de parcelas.'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY 'P: Como emitir um cartao?'
            DISPLAY 'R: Menu Cartoes > Emitir Cartao.'
            DISPLAY '   Selecione debito ou credito.'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY 'P: Como ver meu cartao virtual?'
            DISPLAY 'R: Menu Cartoes > Cartao Virtual.'
            DISPLAY '   O numero e fixo e derivado da conta.'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY 'P: Como agendar pagamentos?'
            DISPLAY 'R: Menu Agendamentos > Agendar.'
            DISPLAY '   Defina data, recorrencia e tipo.'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY 'P: Como exportar meu extrato?'
            DISPLAY 'R: Menu Extrato > Exportar.'
            DISPLAY '   Escolha CSV, PDF, Excel, XML etc.'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY 'P: Esqueci minha senha. O que fazer?'
            DISPLAY 'R: Seguranca > Recuperar Acesso.'
            DISPLAY '   Use seu CPF cadastrado.'
@@ -91,24 +91,24 @@
            DISPLAY '========================================'
            DISPLAY ' GUIA DE USO RAPIDO'
            DISPLAY '========================================'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '1. PRIMEIROS PASSOS'
            DISPLAY '   - Crie sua conta no menu principal'
            DISPLAY '   - Faca login com CPF + senha'
            DISPLAY '   - Complete o onboarding (+100 pts)'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '2. OPERACOES BASICAS'
            DISPLAY '   [1] Contas     - Saldo e extrato'
            DISPLAY '   [2] Trans.     - Saques/depositos'
            DISPLAY '   [3] Transfer.  - TED/PIX/DOC'
            DISPLAY '   [4] Pagamentos - Boletos'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '3. SERVICOS AVANCADOS'
            DISPLAY '   [A] Emprestimos   - Simular/solicitar'
            DISPLAY '   [B] Cartoes       - Emitir/gerenciar'
            DISPLAY '   [C] Agendamentos  - Programar'
            DISPLAY '   [H] Ajuda         - Esta tela'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '4. SEGURANCA'
            DISPLAY '   - Nunca compartilhe sua senha'
            DISPLAY '   - Ative o 2FA em Seguranca > 2FA'
@@ -120,30 +120,30 @@
            DISPLAY '========================================'
            DISPLAY ' TERMOS DE USO'
            DISPLAY '========================================'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '1. ACEITE DOS TERMOS'
            DISPLAY '   Ao usar este sistema, voce concorda'
            DISPLAY '   com todos os termos aqui descritos.'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '2. USO PERMITIDO'
            DISPLAY '   - Gerenciar suas proprias financas'
            DISPLAY '   - Realizar transacoes autorizadas'
            DISPLAY '   - Acessar seus dados pessoais'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '3. USO PROIBIDO'
            DISPLAY '   - Tentativas de acesso nao autorizado'
            DISPLAY '   - Manipulacao de dados de terceiros'
            DISPLAY '   - Uso para atividades ilegais'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '4. RESPONSABILIDADE'
            DISPLAY '   O banco nao se responsabiliza por'
            DISPLAY '   perdas decorrentes de uso indevido'
            DISPLAY '   das credenciais pelo usuario.'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '5. ALTERACOES'
            DISPLAY '   Os termos podem ser alterados com'
            DISPLAY '   aviso previo de 30 dias.'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY 'Versao: 2.0 | Vigencia: 01/01/2026'
            DISPLAY '========================================'
            MOVE 0 TO LS-CODIGO.
@@ -152,33 +152,33 @@
            DISPLAY '========================================'
            DISPLAY ' POLITICA DE PRIVACIDADE'
            DISPLAY '========================================'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '1. DADOS COLETADOS'
            DISPLAY '   - CPF, nome, e-mail, telefone'
            DISPLAY '   - Historico de transacoes'
            DISPLAY '   - Dados de acesso (IP, hora)'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '2. USO DOS DADOS'
            DISPLAY '   - Prestacao dos servicos bancarios'
            DISPLAY '   - Prevencao a fraudes'
            DISPLAY '   - Cumprimento de obrigacoes legais'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '3. COMPARTILHAMENTO'
            DISPLAY '   Dados nao sao vendidos a terceiros.'
            DISPLAY '   Compartilhamos apenas quando exigido'
            DISPLAY '   por ordem judicial ou lei.'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '4. SEUS DIREITOS (LGPD)'
            DISPLAY '   - Acesso aos seus dados'
            DISPLAY '   - Correcao de dados incorretos'
            DISPLAY '   - Exclusao de dados (quando aplicavel)'
            DISPLAY '   - Portabilidade dos dados'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY '5. SEGURANCA'
            DISPLAY '   Dados armazenados com criptografia.'
            DISPLAY '   Senhas nunca sao armazenadas em'
            DISPLAY '   texto puro.'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY 'Conforme LGPD (Lei 13.709/2018)'
            DISPLAY '========================================'
            MOVE 0 TO LS-CODIGO.
@@ -187,27 +187,27 @@
            DISPLAY '========================================'
            DISPLAY ' FALE CONOSCO / SUPORTE'
            DISPLAY '========================================'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY ' CANAIS DE ATENDIMENTO:'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY ' Central de Atendimento:'
            DISPLAY '   0800-000-COBOL (0800-000-2625)'
            DISPLAY '   Segunda a Sexta: 08h - 20h'
            DISPLAY '   Sabado: 09h - 14h'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY ' SAC (24 horas, 7 dias):'
            DISPLAY '   0800-000-0001'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY ' Ouvidoria:'
            DISPLAY '   0800-000-0002'
            DISPLAY '   Prazo de resposta: 10 dias uteis'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY ' E-mail:'
            DISPLAY '   suporte@bancocobol.com.br'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY ' Chat (via GUI):'
            DISPLAY '   Disponivel no aplicativo grafico'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY ' Endereco:'
            DISPLAY '   Av. COBOL, 3.1 - TI Finance'
            DISPLAY '   Sao Paulo, SP - CEP 01000-000'
@@ -218,12 +218,12 @@
            DISPLAY '========================================'
            DISPLAY ' SOBRE O SISTEMA BANCARIO COBOL'
            DISPLAY '========================================'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY ' Nome:    Banco COBOL'
            DISPLAY ' Versao:  2.0 (2026)'
            DISPLAY ' Engine:  GnuCOBOL 3.x'
            DISPLAY ' GUI:     Python 3.x / tkinter'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY ' MODULOS:'
            DISPLAY '  BANKMAIN  - Orquestrador principal'
            DISPLAY '  BANKACCT  - Gestao de contas'
@@ -240,13 +240,13 @@
            DISPLAY '  BANKSCHD  - Agendamentos'
            DISPLAY '  BANKAUTH  - Autenticacao/2FA'
            DISPLAY '  BANKHELP  - Ajuda e suporte'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY ' ARQUIVOS DE DADOS:'
            DISPLAY '  BANKACCT.DAT  BANKTRAN.DAT'
            DISPLAY '  BANKCUST.DAT  BANKEMPREST.DAT'
            DISPLAY '  BANKCART.DAT  BANKAGEND.DAT'
            DISPLAY '  BANKBOL.DAT'
-           DISPLAY ''
+           DISPLAY SPACE
            DISPLAY ' Desenvolvido com GnuCOBOL + Python'
            DISPLAY ' Arquitetura: MVC em Camadas ISAM'
            DISPLAY '========================================'

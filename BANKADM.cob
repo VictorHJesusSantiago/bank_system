@@ -26,9 +26,6 @@
                RECORD KEY IS ADM-CLI-ID
                FILE STATUS IS FS-CLIENTE.
 
-           SELECT ARQLOG ASSIGN TO 'BANKAUDT.LOG'
-               ORGANIZATION IS LINE SEQUENTIAL
-               FILE STATUS IS FS-LOG.
 
        DATA DIVISION.
        FILE SECTION.
@@ -79,8 +76,6 @@
            05  ADM-CLI-STATUS        PIC X(1).
            05  ADM-CLI-SCORE         PIC 9(4).
 
-       FD  ARQLOG.
-       01  REG-LOG                   PIC X(200).
 
        WORKING-STORAGE SECTION.
        01  WS-CTRL.
@@ -90,7 +85,6 @@
                88  FS-EOF-TRANS      VALUE '10'.
            05  FS-CLIENTE            PIC XX.
                88  FS-EOF-CLI        VALUE '10'.
-           05  FS-LOG                PIC XX.
            05  WS-OPCAO              PIC X(2).
            05  WS-CONTINUAR          PIC X VALUE 'S'.
                88  CONTINUAR         VALUE 'S'.
@@ -117,14 +111,11 @@
            DISPLAY ' ADMINISTRACAO'
            DISPLAY '----------------------------------------'
            DISPLAY ' 01. Estatisticas gerais'
-           DISPLAY ' 02. Limpar arquivo de log'
            DISPLAY ' 00. Voltar'
            ACCEPT WS-OPCAO
            EVALUATE WS-OPCAO
                WHEN '01'
                    PERFORM 2000-ESTATISTICAS
-               WHEN '02'
-                   PERFORM 3000-LIMPAR-LOG
                WHEN '00'
                    MOVE 'N' TO WS-CONTINUAR
                WHEN OTHER
@@ -170,8 +161,3 @@
            DISPLAY 'Contas:    ' WS-QTD-CONTAS
            DISPLAY 'Transacoes:' WS-QTD-TRANS
            DISPLAY 'Clientes:  ' WS-QTD-CLIENTES.
-
-       3000-LIMPAR-LOG.
-           OPEN OUTPUT ARQLOG
-           CLOSE ARQLOG
-           DISPLAY 'LOG LIMPO COM SUCESSO.'.

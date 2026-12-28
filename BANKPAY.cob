@@ -142,7 +142,7 @@
            05  WS-BOL-BARRAS         PIC X(44).
            05  WS-BOL-IDX            PIC 9(2).
            05  WS-BOL-SOMA-DV        PIC 9(9).
-           05  WS-BOL-DIG            PIC 9.
+           05  WS-BOL-DIG            PIC 99.
            05  WS-BOL-PESO           PIC 9.
            05  WS-BOL-DV             PIC 9.
 

@@ -8,6 +8,7 @@ Uso CLI: python3 bank_export.py <arquivo.txt> [diretorio_saida]
 from __future__ import annotations
 
 import csv
+from html import escape
 import json
 import re
 import sys
@@ -139,6 +140,14 @@ def _humanize(records: list[dict[str, Any]]) -> list[list[str]]:
     ]
 
 
+def _spreadsheet_safe(value: Any) -> str:
+    text = str(value)
+    normalized = text.lstrip("\ufeff\u200b \t\r\n")
+    if text.startswith(("\t", "\r", "\n")) or normalized[:1] in {"=", "+", "-", "@"}:
+        return "'" + text
+    return text
+
+
 def _fmt_date(d: str) -> str:
     try:
         return f"{d[6:8]}/{d[4:6]}/{d[:4]}" if len(d) == 8 else d
@@ -157,7 +166,7 @@ def export_csv(records: list[dict], path: Path) -> bool:
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(HEADERS)
-        w.writerows(_humanize(records))
+        w.writerows([[_spreadsheet_safe(value) for value in row] for row in _humanize(records)])
     return True
 
 
@@ -212,9 +221,10 @@ def export_xml(records: list[dict], path: Path) -> bool:
 
 def export_html(records: list[dict], path: Path) -> bool:
     rows_html = "\n".join(
-        "    <tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in _humanize(records)
+        "    <tr>" + "".join(f"<td>{escape(str(c), quote=True)}</td>" for c in row) + "</tr>"
+        for row in _humanize(records)
     )
-    header_html = "".join(f"<th>{h}</th>" for h in HEADERS)
+    header_html = "".join(f"<th>{escape(h, quote=True)}</th>" for h in HEADERS)
     ts = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
     html = f"""<!DOCTYPE html>
 <html lang="pt-BR">
@@ -292,6 +302,8 @@ def export_excel(records: list[dict], path: Path) -> bool:
     alt_fill = PatternFill("solid", fgColor="F0F4FF")
     for idx, row in enumerate(_humanize(records), start=2):
         ws.append(row)
+        for cell in ws[idx]:
+            cell.data_type = "s"
         if idx % 2 == 0:
             for cell in ws[idx]:
                 cell.fill = alt_fill
