@@ -7,7 +7,10 @@ Todas as respostas são JSON e os códigos de saída são estáveis:
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
+import logging
+import os
 import sys
 from dataclasses import asdict, is_dataclass
 from decimal import Decimal
@@ -22,6 +25,9 @@ from bank_core import (
     money_to_cents,
     utcnow,
 )
+from bank_observability import LOGGER
+
+SESSION_FILE = Path(os.environ.get("BANK_SESSION_FILE", "BANKSESSION.TMP"))
 
 
 def jsonify(value: Any) -> Any:
@@ -86,13 +92,21 @@ def parser() -> argparse.ArgumentParser:
 
     user = commands.add_parser("create-user")
     user.add_argument("username")
-    user.add_argument("password")
+    user.add_argument(
+        "--password-stdin",
+        action="store_true",
+        help="Read the password from stdin instead of the process arguments",
+    )
     user.add_argument("--cpf-cnpj")
     user.add_argument("--role", action="append", default=["CLIENT"])
 
     login = commands.add_parser("login")
     login.add_argument("username")
-    login.add_argument("password")
+    login.add_argument(
+        "--password-stdin",
+        action="store_true",
+        help="Read the password from stdin instead of the process arguments",
+    )
     login.add_argument("--totp")
     login.add_argument("--device", default="CLI")
 
@@ -273,23 +287,41 @@ def migrate_isam_dump(core: "BankingCore", dump_path: str) -> dict[str, Any]:
     }
 
 
+def read_password(from_stdin: bool) -> str:
+    if from_stdin:
+        password = sys.stdin.readline()
+        if password == "":
+            raise BankError("PASSWORD_INPUT_REQUIRED", "Nenhuma senha foi recebida em stdin")
+        return password.rstrip("\r\n")
+    if not sys.stdin.isatty():
+        raise BankError(
+            "PASSWORD_INPUT_REQUIRED",
+            "Use --password-stdin em automacoes; senhas em argumentos nao sao aceitas",
+        )
+    return getpass.getpass("Senha: ")
+
+
 def execute(args: argparse.Namespace) -> Any:
-    core = BankingCore(args.database)
     command = args.command
+    password = read_password(args.password_stdin) if command in {"create-user", "login"} else None
+    core = BankingCore(args.database)
     if command == "init":
         return {"ok": True, **core.database.integrity_check()}
     if command == "create-user":
         user_id = core.security.create_user(
-            args.username, args.password, cpf_cnpj=args.cpf_cnpj, roles=args.role
+            args.username, password or "", cpf_cnpj=args.cpf_cnpj, roles=args.role
         )
         return {"ok": True, "user_id": user_id}
     if command == "login":
-        return {
-            "ok": True,
-            **core.security.authenticate(
-                args.username, args.password, device=args.device, totp_code=args.totp
-            ),
-        }
+        session = core.security.authenticate(
+            args.username, password or "", device=args.device, totp_code=args.totp
+        )
+        SESSION_FILE.write_text(json.dumps({"username": args.username, **session}), encoding="utf-8")
+        try:
+            os.chmod(SESSION_FILE, 0o600)
+        except OSError:
+            pass
+        return {"ok": True, "authenticated": True, "session_id": session["session_id"]}
     if command == "create-account":
         core.ledger.create_account(args.account, args.owner, args.kind, args.balance, args.overdraft)
         return {"ok": True, "account": args.account}
@@ -373,6 +405,9 @@ def execute(args: argparse.Namespace) -> Any:
 
 
 def main() -> int:
+    for handler in LOGGER.handlers:
+        if isinstance(handler, logging.StreamHandler):
+            handler.setStream(sys.stderr)
     args = parser().parse_args()
     try:
         result = execute(args)

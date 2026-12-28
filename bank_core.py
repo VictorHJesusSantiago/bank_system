@@ -975,6 +975,31 @@ class LedgerService:
             ).fetchone()
             if existing:
                 return str(existing["transaction_id"])
+            if original_transaction_id is not None:
+                original = con.execute(
+                    "SELECT state FROM ledger_transactions WHERE transaction_id=?",
+                    (original_transaction_id,),
+                ).fetchone()
+                requested_reversal = (metadata or {}).get("reversed_cents")
+                original_cents = con.execute(
+                    "SELECT COALESCE(SUM(debit_cents),0) FROM ledger_entries WHERE transaction_id=?",
+                    (original_transaction_id,),
+                ).fetchone()[0]
+                already_reversed = con.execute(
+                    """SELECT COALESCE(SUM(CAST(json_extract(metadata,'$.reversed_cents') AS INTEGER)),0)
+                       FROM ledger_transactions
+                       WHERE original_transaction_id=? AND state='SETTLED'""",
+                    (original_transaction_id,),
+                ).fetchone()[0]
+                if (
+                    original is None
+                    or original["state"] != "SETTLED"
+                    or not isinstance(requested_reversal, int)
+                    or isinstance(requested_reversal, bool)
+                    or requested_reversal <= 0
+                    or already_reversed + requested_reversal > original_cents
+                ):
+                    raise AccountingError("INVALID_REVERSAL", "Valor de estorno inválido")
             for account_number, delta in balance_deltas.items():
                 self._load_account(con, account_number).ensure_can_apply(delta)
             state = "PENDING" if settlement_at else "SETTLED"

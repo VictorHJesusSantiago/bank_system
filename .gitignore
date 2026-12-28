@@ -13,6 +13,13 @@ __pycache__/
 *.DAT
 *.DAT.*
 
+# Persistent financial records and local session/instance state (root only).
+/BANKCORE.db*
+/BANKACCT.DUMP
+/BANKTRAN.DUMP
+/BANKSESSION.TMP
+/BANKMAIN.LCK
+
 .DS_Store
 Thumbs.db
 

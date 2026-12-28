@@ -19,12 +19,40 @@ from bank_core import AuthenticationError, AuthorizationError, BankingCore
 
 DATABASE = Path(os.environ.get("BANK_CORE_DATABASE", "BANKCORE.db"))
 SESSION_FILE = Path(os.environ.get("BANK_SESSION_FILE", "BANKSESSION.TMP"))
+INSTANCE_LOCK = Path(os.environ.get("BANK_MAIN_LOCK", "BANKMAIN.LCK"))
 
 
 def secret(prompt: str) -> str:
     if sys.stdin.isatty():
         return getpass.getpass(prompt)
     return input(prompt)
+
+
+def acquire_instance_lock() -> int:
+    try:
+        descriptor = os.open(INSTANCE_LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        print("ERRO: Outra instancia do sistema esta ativa ou deixou lock pendente.")
+        return 5
+    except OSError as exc:
+        print(f"ERRO: Nao foi possivel criar o lock: {exc}")
+        return 5
+    try:
+        os.close(descriptor)
+    except OSError as exc:
+        INSTANCE_LOCK.unlink(missing_ok=True)
+        print(f"ERRO: Nao foi possivel gravar o lock: {exc}")
+        return 5
+    return 0
+
+
+def release_instance_lock() -> int:
+    try:
+        INSTANCE_LOCK.unlink(missing_ok=True)
+    except OSError as exc:
+        print(f"ERRO: Nao foi possivel remover o lock: {exc}")
+        return 5
+    return 0
 
 
 def bootstrap(core: BankingCore) -> None:
@@ -141,6 +169,10 @@ def logout() -> int:
 def main() -> int:
     mode = sys.argv[1] if len(sys.argv) > 1 else "login"
     try:
+        if mode == "lock-acquire":
+            return acquire_instance_lock()
+        if mode == "lock-release":
+            return release_instance_lock()
         if mode == "logout":
             return logout()
         core = BankingCore(DATABASE)
