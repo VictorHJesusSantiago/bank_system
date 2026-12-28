@@ -660,10 +660,9 @@ valor_neto   = valor_bruto - impuesto
 | Operación | Código | Descripción |
 |-----------|--------|-------------|
 | Estadísticas Generales | `01` | Conteo total de registros en CUENTAS, TRANS y CLIENTES via escaneo completo |
-| Limpiar Log | `02` | Trunca `BANKAUDT.LOG` (OPEN OUTPUT → cerrar) |
+| Volver | `00` | Regresa al menú anterior |
 
-> [!WARNING]
-> La operación **Limpiar Log** borra permanentemente el rastro de auditoría. En un entorno de producción real, el log debe ser inmutable y archivado externamente.
+El menú administrativo no permite borrar el log. Mantenga los registros de auditoría en modo append-only y archívelos fuera de la aplicación con acceso de escritura restringido.
 
 ---
 
@@ -768,78 +767,6 @@ valor_neto   = valor_bruto - impuesto
 ```bash
 make export-deps   # pip install openpyxl fpdf2
 ```
-
----
-
-</details>
-
-## 🧩 Módulos Adicionales (FX a Donaciones)
-
-<details>
-<summary>▶️ <strong>Haga clic para expandir / contraer esta sección</strong></summary>
-
-> 21 módulos añadidos a los 15 originales, completando las opciones de menú **E–G, I–Z** (suite bancaria completa de la A a la Z). Cada módulo posee su propio archivo indexado `.DAT` — sin cambios en el schema del `BANKACCT.DAT` original.
-
-<details>
-<summary><strong>💱 E–G — Cambio, Seguros, Consorcio</strong> (BANKFX · BANKSEG · BANKCONS)</summary>
-
-| Módulo | Menú | Propósito | Operaciones Principales |
-|--------|------|-----------|-------------------------|
-| **BANKFX** | E | Cambio y conversión de divisas | Cotizaciones compra/venta (USD/EUR/GBP/ARS…), simulación de spread, cálculo de IOF, historial de conversiones |
-| **BANKSEG** | F | Seguros (vida, hogar, auto, viaje) | Simulación de cotización por perfil, contratación de póliza, pago de prima, apertura de siniestro, consulta de pólizas |
-| **BANKCONS** | G | Consorcio (vehículos/inmuebles/servicios) | Simulación de grupo, adhesión, registro de oferta (lance), sorteo de adjudicación, pago de cuotas |
-
-</details>
-
-<details>
-<summary><strong>🏦 I–M — Previsión, Débito, Capitalización, Límites, Notificaciones</strong> (BANKPREV · BANKDEB · BANKCAP · BANKLIM · BANKNOTIF)</summary>
-
-| Módulo | Menú | Propósito | Operaciones Principales |
-|--------|------|-----------|-------------------------|
-| **BANKPREV** | I | Previsión privada (PGBL/VGBL) | Contratación de plan, aportes, consulta de saldo/rentabilidad, simulación de rescate, comparación de regímenes tributarios |
-| **BANKDEB** | J | Registro de débito automático | Registrar/cancelar débitos recurrentes (servicios, suscripciones), consulta de vencimientos, historial de pagos |
-| **BANKCAP** | K | Títulos de capitalización | Compra de plan, simulación de sorteo mensual, rescate, consulta de títulos activos |
-| **BANKLIM** | L | Gestión de límites de crédito | Consulta de límite, solicitud de aumento (score por ingresos), límite temporal, extracto de uso |
-| **BANKNOTIF** | M | Centro de notificaciones y alertas | Configuración de preferencias (SMS/email/push), historial de alertas, marcar como leído, gatillos de saldo bajo/vencimiento |
-
-</details>
-
-<details>
-<summary><strong>🧾 N–R — Declaración de Renta, Cheques, FGTS, Cobranza, Sobregiro</strong> (BANKTAX · BANKCHQ · BANKFGTS · BANKCOB · BANKOVD)</summary>
-
-| Módulo | Menú | Propósito | Operaciones Principales |
-|--------|------|-----------|-------------------------|
-| **BANKTAX** | N | Declaración anual de la renta (IR) | Reporte anual de ingresos/retenciones, resumen de gastos deducibles, simulación de DARF, estado de la declaración |
-| **BANKCHQ** | O | Gestión de talonario de cheques | Solicitud de talonario, consulta de cheque individual, suspensión de pago, historial de uso |
-| **BANKFGTS** | P | Consulta FGTS y simulación de retiro | Consulta de saldo, extracto de rendimiento mensual, simulación de retiro-cumpleaños, solicitud de retiro |
-| **BANKCOB** | Q | Cobranza bancaria registrada | Emisión de boleto registrado, consulta de pagador, liquidación/baja, reporte de cartera vencida |
-| **BANKOVD** | R | Sobregiro / crédito rotativo | Contratación de límite, simulación de uso con IOF diario + intereses, extracto, liquidación |
-
-</details>
-
-<details>
-<summary><strong>💰 S–W — Metas de Ahorro, Crédito Nómina, Score, Cashback, Renegociación</strong> (BANKPOUP · BANKCONSIG · BANKSCORE · BANKCASHBACK · BANKRENEG)</summary>
-
-| Módulo | Menú | Propósito | Operaciones Principales |
-|--------|------|-----------|-------------------------|
-| **BANKPOUP** | S | Metas de ahorro (alcancías digitales) | Crear meta (nombre/objetivo/plazo), depositar, retirar, consulta de progreso (% de la meta, rendimiento simulado de 105% del CDI), cierre con devolución |
-| **BANKCONSIG** | T | Crédito con descuento de nómina | Verificación de margen (límite legal 30%/35%), simulación por convenio (tasas INSS/Servidor/Militar/CLT), contratación, pago de cuota, liquidación anticipada (descuento del 8%) |
-| **BANKSCORE** | U | Motor de score crediticio (0–1000) | Consulta/recálculo de score (ingresos, puntualidad, tiempo de relación, endeudamiento), clasificación A–E, desglose de factores, simulación de impacto de deudas, consejos de mejora |
-| **BANKCASHBACK** | V | Cashback y programa de fidelidad | Registro de compra con % por categoría (supermercado 2%/combustible 3%/farmacia 4%/restaurante 1,5%/otros 0,5%), consulta de saldo, canje, catálogo de puntos, niveles Bronce→Platino |
-| **BANKRENEG** | W | Renegociación de deudas | Simulación con descuento escalonado por días de mora (10–70%), cierre de acuerdo, consulta, pago de cuota, liquidación al contado (descuento adicional del 10%) |
-
-</details>
-
-<details>
-<summary><strong>🏢 X–Z — Portabilidad, Cuenta PJ/MEI, Donaciones</strong> (BANKPORT · BANKPJ · BANKDOA)</summary>
-
-| Módulo | Menú | Propósito | Operaciones Principales |
-|--------|------|-----------|-------------------------|
-| **BANKPORT** | X | Portabilidad (salario/crédito/cuenta) | Solicitud de portabilidad salarial, portabilidad de crédito con comparación de tasas y estimación de ahorro, portabilidad de cuenta (migración de PIX/débito automático), consulta/cancelación de solicitudes |
-| **BANKPJ** | Y | Cuenta digital PJ/MEI | Apertura de cuenta (CNPJ, régimen MEI/SIMPLES/PRESUMIDO con límite automático de R$ 81 mil/R$ 4,8 millones), consulta de datos, emisión de guía DAS, registro de facturación mensual con alerta de límite, reporte para contador, rangos de régimen tributario |
-| **BANKDOA** | Z | Donaciones y contribuciones sociales | Donación única/recurrente, historial con totales, emisión de recibo deducible de impuestos, listado de instituciones asociadas, cancelación de donación recurrente |
-
-</details>
 
 ---
 
@@ -1407,17 +1334,17 @@ flowchart LR
 
 | # | Limitación | Impacto | Recomendación |
 |---|-----------|---------|---------------|
-| 🟡 1 | **Autenticación parcial** — `BANKAUTH.cob` implementa login CPF+contraseña (máx 3 intentos), 2FA y cambio de PIN, pero la contraseña se compara en texto plano (primeros 8 chars) | Funcional para demos; producción requiere SHA-256 via módulo C | Integrar módulo C de hashing (bcrypt/Argon2) via `CALL` |
+| 🔴 1 | **La autorización no se aplica en cada operación** — `BANKMAIN` autentica mediante Python, pero los módulos COBOL no propagan identidad/roles ni validan acceso por cuenta; los comandos financieros directos de la CLI tampoco exigen sesión | Un usuario autenticado o un llamador local de la CLI puede operar números de cuenta sin autorización individual; no es seguro para uso multiusuario/producción | Propagar una sesión validada y exigir rol y acceso a la cuenta en cada operación COBOL/Python; añadir pruebas negativas antes de liberar |
 | 🔴 2 | **Transferencias no atómicas** — débito y crédito son dos REWRITEs independientes | Riesgo de pérdida de fondos si el proceso muere entre las dos escrituras | Implementar journaling antes-después o adaptar 2-Phase Commit |
 | 🟡 3 | **Session ID predecible** — generado con `RANDOM(FECHA_ACTUAL)` — misma semilla todo el día | Las sesiones del mismo día comparten IDs idénticos | Usar `/dev/urandom` via módulo utilitario en C |
-| 🟡 4 | **Log de auditoría borrable** — `3000-LIMPAR-LOG` en BANKADM trunca `BANKAUDT.LOG` | Un operador podría borrar evidencia de fraude | Eliminar del menú o hacer el log append-only con permisos restringidos |
+| ✅ 4 | **Truncamiento del log de auditoría** — el menú `BANKADM` antes truncaba `BANKAUDT.LOG` | Un operador podía borrar evidencia de fraude | Corregido: se eliminaron la opción y la rutina; el archivo externo append-only sigue siendo requisito operativo |
 | 🟠 5 | **Email/teléfono en campos de dirección en CRM** — mapeo semántico incorrecto | Datos en posiciones no intuitivas, dificulta el mantenimiento | Agregar campos `EMAIL (X(80))` y `TELEFONO (X(15))` al registro de cliente |
 
 ---
 
 </details>
 
-## 🚀 Instalación y Ejecución
+## 🚀 Instalación & Ejecución
 
 <details>
 <summary>▶️ <strong>Haga clic para expandir / contraer esta sección</strong></summary>
@@ -1444,7 +1371,7 @@ make all
 #   bin/BANKACCT.so, BANKTRAN.so ... (módulos dinámicos)
 #   bin/bankmain                     (ejecutable principal)
 
-# Limpiar todo (ATENCIÓN: borra .DAT, .LOG y .TXT)
+# Limpiar solamente artefactos de compilación
 make clean
 ```
 
@@ -1491,7 +1418,7 @@ Ejecución interactiva directamente en la terminal con menús COBOL nativos.
 | `make acceptance` | Compila + ejecuta pruebas de regresión E2E |
 | `make acceptance-fast` | Ejecuta pruebas sin recompilar |
 | `make acceptance-finance` | Ejecuta pruebas de regresión financiera |
-| `make clean` | Elimina `bin/`, `*.DAT`, `*.DAT.*`, `*.LOG`, `*.TXT` |
+| `make clean` | Elimina solamente los artefactos de compilación en `bin/` |
 | `make install` | Copia `bankmain` a `/usr/local/bin` |
 
 ---
@@ -1557,7 +1484,7 @@ Cuando se encuentran menos de 2 cuentas activas en los últimos 3 días, la suit
 
 </details>
 
-## 📊 Métricas y Monitoreo
+## 📊 Métricas & Monitorización
 
 <details>
 <summary>▶️ <strong>Haga clic para expandir / contraer esta sección</strong></summary>
@@ -1652,3 +1579,74 @@ AAAAMMDD HHMMSS OP:[opcion] COD:[codigo_retorno]
 ```
 
 </div>
+## 🧩 Módulos Adicionales (FX a Donaciones)
+
+<details>
+<summary>▶️ <strong>Haga clic para expandir / contraer esta sección</strong></summary>
+
+> 21 módulos añadidos a los 15 originales, completando las opciones de menú **E–G, I–Z** (suite bancaria completa de la A a la Z). Cada módulo posee su propio archivo indexado `.DAT` — sin cambios en el schema del `BANKACCT.DAT` original.
+
+<details>
+<summary><strong>💱 E–G — Cambio, Seguros, Consorcio</strong> (BANKFX · BANKSEG · BANKCONS)</summary>
+
+| Módulo | Menú | Propósito | Operaciones Principales |
+|--------|------|-----------|-------------------------|
+| **BANKFX** | E | Cambio y conversión de divisas | Cotizaciones compra/venta (USD/EUR/GBP/ARS…), simulación de spread, cálculo de IOF, historial de conversiones |
+| **BANKSEG** | F | Seguros (vida, hogar, auto, viaje) | Simulación de cotización por perfil, contratación de póliza, pago de prima, apertura de siniestro, consulta de pólizas |
+| **BANKCONS** | G | Consorcio (vehículos/inmuebles/servicios) | Simulación de grupo, adhesión, registro de oferta (lance), sorteo de adjudicación, pago de cuotas |
+
+</details>
+
+<details>
+<summary><strong>🏦 I–M — Previsión, Débito, Capitalización, Límites, Notificaciones</strong> (BANKPREV · BANKDEB · BANKCAP · BANKLIM · BANKNOTIF)</summary>
+
+| Módulo | Menú | Propósito | Operaciones Principales |
+|--------|------|-----------|-------------------------|
+| **BANKPREV** | I | Previsión privada (PGBL/VGBL) | Contratación de plan, aportes, consulta de saldo/rentabilidad, simulación de rescate, comparación de regímenes tributarios |
+| **BANKDEB** | J | Registro de débito automático | Registrar/cancelar débitos recurrentes (servicios, suscripciones), consulta de vencimientos, historial de pagos |
+| **BANKCAP** | K | Títulos de capitalización | Compra de plan, simulación de sorteo mensual, rescate, consulta de títulos activos |
+| **BANKLIM** | L | Gestión de límites de crédito | Consulta de límite, solicitud de aumento (score por ingresos), límite temporal, extracto de uso |
+| **BANKNOTIF** | M | Centro de notificaciones y alertas | Configuración de preferencias (SMS/email/push), historial de alertas, marcar como leído, gatillos de saldo bajo/vencimiento |
+
+</details>
+
+<details>
+<summary><strong>🧾 N–R — Declaración de Renta, Cheques, FGTS, Cobranza, Sobregiro</strong> (BANKTAX · BANKCHQ · BANKFGTS · BANKCOB · BANKOVD)</summary>
+
+| Módulo | Menú | Propósito | Operaciones Principales |
+|--------|------|-----------|-------------------------|
+| **BANKTAX** | N | Declaración anual de la renta (IR) | Reporte anual de ingresos/retenciones, resumen de gastos deducibles, simulación de DARF, estado de la declaración |
+| **BANKCHQ** | O | Gestión de talonario de cheques | Solicitud de talonario, consulta de cheque individual, suspensión de pago, historial de uso |
+| **BANKFGTS** | P | Consulta FGTS y simulación de retiro | Consulta de saldo, extracto de rendimiento mensual, simulación de retiro-cumpleaños, solicitud de retiro |
+| **BANKCOB** | Q | Cobranza bancaria registrada | Emisión de boleto registrado, consulta de pagador, liquidación/baja, reporte de cartera vencida |
+| **BANKOVD** | R | Sobregiro / crédito rotativo | Contratación de límite, simulación de uso con IOF diario + intereses, extracto, liquidación |
+
+</details>
+
+<details>
+<summary><strong>💰 S–W — Metas de Ahorro, Crédito Nómina, Score, Cashback, Renegociación</strong> (BANKPOUP · BANKCONSIG · BANKSCORE · BANKCASHBACK · BANKRENEG)</summary>
+
+| Módulo | Menú | Propósito | Operaciones Principales |
+|--------|------|-----------|-------------------------|
+| **BANKPOUP** | S | Metas de ahorro (alcancías digitales) | Crear meta (nombre/objetivo/plazo), depositar, retirar, consulta de progreso (% de la meta, rendimiento simulado de 105% del CDI), cierre con devolución |
+| **BANKCONSIG** | T | Crédito con descuento de nómina | Verificación de margen (límite legal 30%/35%), simulación por convenio (tasas INSS/Servidor/Militar/CLT), contratación, pago de cuota, liquidación anticipada (descuento del 8%) |
+| **BANKSCORE** | U | Motor de score crediticio (0–1000) | Consulta/recálculo de score (ingresos, puntualidad, tiempo de relación, endeudamiento), clasificación A–E, desglose de factores, simulación de impacto de deudas, consejos de mejora |
+| **BANKCASHBACK** | V | Cashback y programa de fidelidad | Registro de compra con % por categoría (supermercado 2%/combustible 3%/farmacia 4%/restaurante 1,5%/otros 0,5%), consulta de saldo, canje, catálogo de puntos, niveles Bronce→Platino |
+| **BANKRENEG** | W | Renegociación de deudas | Simulación con descuento escalonado por días de mora (10–70%), cierre de acuerdo, consulta, pago de cuota, liquidación al contado (descuento adicional del 10%) |
+
+</details>
+
+<details>
+<summary><strong>🏢 X–Z — Portabilidad, Cuenta PJ/MEI, Donaciones</strong> (BANKPORT · BANKPJ · BANKDOA)</summary>
+
+| Módulo | Menú | Propósito | Operaciones Principales |
+|--------|------|-----------|-------------------------|
+| **BANKPORT** | X | Portabilidad (salario/crédito/cuenta) | Solicitud de portabilidad salarial, portabilidad de crédito con comparación de tasas y estimación de ahorro, portabilidad de cuenta (migración de PIX/débito automático), consulta/cancelación de solicitudes |
+| **BANKPJ** | Y | Cuenta digital PJ/MEI | Apertura de cuenta (CNPJ, régimen MEI/SIMPLES/PRESUMIDO con límite automático de R$ 81 mil/R$ 4,8 millones), consulta de datos, emisión de guía DAS, registro de facturación mensual con alerta de límite, reporte para contador, rangos de régimen tributario |
+| **BANKDOA** | Z | Donaciones y contribuciones sociales | Donación única/recurrente, historial con totales, emisión de recibo deducible de impuestos, listado de instituciones asociadas, cancelación de donación recurrente |
+
+</details>
+
+---
+
+</details>

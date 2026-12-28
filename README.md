@@ -660,10 +660,9 @@ net_value    = gross_value - tax
 | Operation | Code | Description |
 |-----------|------|-------------|
 | General Statistics | `01` | Full-scan count of records in ACCOUNTS, TRANSACTIONS and CUSTOMERS |
-| Clear Log | `02` | Truncates `BANKAUDT.LOG` (OPEN OUTPUT → close) |
+| Back | `00` | Return to the previous menu |
 
-> [!WARNING]
-> The **Clear Log** operation permanently erases the audit trail. In a real production environment, the audit log must be immutable and archived externally.
+The administrative menu does not expose log deletion. Keep audit logs append-only and archive them outside the application with restricted write access.
 
 ---
 
@@ -786,78 +785,6 @@ make export-deps   # pip install openpyxl fpdf2
 **Parser:** dual-pattern (pipe-delimited `|` and regex) handles varied COBOL DISPLAY formats.
 
 **GUI integration:** Export panel in `bank_gui.py` with per-format checkboxes, folder browser, and "Select All" toggle.
-
----
-
-</details>
-
-## 🧩 Additional Modules (FX to Donations)
-
-<details>
-<summary>▶️ <strong>Click to expand / collapse this section</strong></summary>
-
-> 21 modules added on top of the original 15, completing menu options **E–G, I–Z** (a full A–Z banking suite). Each module owns a dedicated indexed `.DAT` file — zero changes to the original `BANKACCT.DAT` schema.
-
-<details>
-<summary><strong>💱 E–G — Exchange, Insurance, Consortium</strong> (BANKFX · BANKSEG · BANKCONS)</summary>
-
-| Module | Menu | Purpose | Key Operations |
-|--------|------|---------|----------------|
-| **BANKFX** | E | Foreign exchange & currency conversion | Buy/sell quotes (USD/EUR/GBP/ARS…), spread simulation, IOF calculation, conversion history |
-| **BANKSEG** | F | Insurance (life, home, auto, travel) | Quote simulation by profile, policy contracting, premium payment, claim opening, policy query |
-| **BANKCONS** | G | Consortium (vehicle/property/services) | Group simulation, enrollment, bid (lance) registration, contemplation draw, installment payment |
-
-</details>
-
-<details>
-<summary><strong>🏦 I–M — Pension, Debit, Capitalization, Limits, Notifications</strong> (BANKPREV · BANKDEB · BANKCAP · BANKLIM · BANKNOTIF)</summary>
-
-| Module | Menu | Purpose | Key Operations |
-|--------|------|---------|----------------|
-| **BANKPREV** | I | Private pension (PGBL/VGBL) | Plan contracting, contributions, balance/yield query, simulated redemption, tax-regime comparison |
-| **BANKDEB** | J | Automatic debit registration | Register/cancel recurring debits (utilities, subscriptions), due-date query, payment history |
-| **BANKCAP** | K | Capitalization bonds (títulos de capitalização) | Plan purchase, monthly draw simulation, redemption, query of active titles |
-| **BANKLIM** | L | Credit-limit management | Limit consultation, increase request (income-based scoring), temporary limit, usage statement |
-| **BANKNOTIF** | M | Notifications & alerts center | Preference configuration (SMS/email/push), alert history, mark as read, low-balance/due-date triggers |
-
-</details>
-
-<details>
-<summary><strong>🧾 N–R — Income Tax, Chequebook, FGTS, Collection, Overdraft</strong> (BANKTAX · BANKCHQ · BANKFGTS · BANKCOB · BANKOVD)</summary>
-
-| Module | Menu | Purpose | Key Operations |
-|--------|------|---------|----------------|
-| **BANKTAX** | N | Annual income-tax statement (IR) | Annual earnings report (rendimentos/IRRF), deductible-expenses summary, DARF simulation, declaration status |
-| **BANKCHQ** | O | Chequebook management | Booklet request, individual cheque query, sustação (stop payment), usage history |
-| **BANKFGTS** | P | FGTS consultation & withdrawal simulation | Balance query, monthly-yield statement, birthday-withdrawal (saque-aniversário) simulation, withdrawal request |
-| **BANKCOB** | Q | Bank collection (cobrança registrada) | Registered-slip issuance, payer query, settlement/write-off, overdue-portfolio report |
-| **BANKOVD** | R | Overdraft / revolving credit (cheque especial) | Limit contracting, usage simulation with daily IOF + interest, statement, settlement |
-
-</details>
-
-<details>
-<summary><strong>💰 S–W — Savings Goals, Payroll Loan, Score, Cashback, Renegotiation</strong> (BANKPOUP · BANKCONSIG · BANKSCORE · BANKCASHBACK · BANKRENEG)</summary>
-
-| Module | Menu | Purpose | Key Operations |
-|--------|------|---------|----------------|
-| **BANKPOUP** | S | Savings goals (caixinhas/cofrinhos) | Create goal (name/target/deadline), deposit, withdraw, progress query (% of goal, simulated 105% CDI yield), close with refund |
-| **BANKCONSIG** | T | Payroll loan (crédito consignado) | Margin check (30%/35% legal cap), simulation by convênio (INSS/Servidor/Militar/CLT rates), contracting, instalment payment, early settlement (8% discount) |
-| **BANKSCORE** | U | Credit-score engine (0–1000) | Score query/recalculation (income, punctuality, relationship time, indebtedness factors), A–E classification, factor breakdown, debt-impact simulation, improvement tips |
-| **BANKCASHBACK** | V | Cashback & loyalty program | Purchase registration with category-based % (supermarket 2%/fuel 3%/pharmacy 4%/restaurant 1.5%/other 0.5%), balance query, redemption, points catalog, Bronze→Platinum tiers |
-| **BANKRENEG** | W | Debt renegotiation | Simulation with overdue-tiered discount (10–70%), agreement closing, query, instalment payment, cash settlement (extra 10% discount) |
-
-</details>
-
-<details>
-<summary><strong>🏢 X–Z — Portability, PJ/MEI Account, Donations</strong> (BANKPORT · BANKPJ · BANKDOA)</summary>
-
-| Module | Menu | Purpose | Key Operations |
-|--------|------|---------|----------------|
-| **BANKPORT** | X | Portability (salary/credit/account) | Salary-portability request, credit/loan portability with rate comparison & savings estimate, account portability (PIX/auto-debit migration), request query/cancellation |
-| **BANKPJ** | Y | Digital business account (PJ/MEI) | Account opening (CNPJ, MEI/SIMPLES/PRESUMIDO regime with auto limit R$ 81k/R$ 4.8M), data query, DAS guide emission, monthly-revenue registration with limit alert, accountant report, tax-bracket info |
-| **BANKDOA** | Z | Donations & social contributions | One-time/recurring donation, history with totals, IR-deductible receipt emission, partner-institutions list, recurring-donation cancellation |
-
-</details>
 
 ---
 
@@ -1479,10 +1406,10 @@ flowchart TD
 
 | # | Limitation | Impact | Recommendation |
 |---|-----------|--------|----------------|
-| 🟡 1 | **Partial authentication** — `BANKAUTH.cob` implements CPF+password login (max 3 attempts), 2FA, and PIN change, but password is compared as plain text (first 8 chars) | Functional for demos; production requires SHA-256 via C `CALL` module | Integrate a C hashing module (bcrypt/Argon2) via `CALL` |
+| 🔴 1 | **Authorization is not enforced at each operation** — `BANKMAIN` authenticates through Python, but COBOL modules do not propagate identity/roles or check account access; direct financial CLI commands also do not require a session | An authenticated user or local CLI caller can operate on account numbers without per-account authorization; unsafe for multi-user/production use | Propagate a validated session and enforce role and account access in every COBOL/Python operation; add negative tests before release |
 | 🔴 2 | **Non-atomic transfers** — debit and credit are two independent REWRITEs | Risk of fund loss if the process dies between the two writes | Implement before-after journaling or adapt 2-Phase Commit |
 | 🟡 3 | **Predictable session ID** — generated with `RANDOM(CURRENT_DATE)` — same seed all day | Sessions on the same day share identical IDs | Use `/dev/urandom` via a utility C module |
-| 🟡 4 | **Audit log deletable** — `3000-LIMPAR-LOG` in BANKADM truncates `BANKAUDT.LOG` | An operator could erase evidence of fraud | Remove from menu or make log append-only with restricted permissions |
+| ✅ 4 | **Audit log truncation** — the `BANKADM` menu previously truncated `BANKAUDT.LOG` | An operator could erase evidence of fraud | Fixed: removed the option and truncation routine; external append-only archival remains an operational requirement |
 | 🟠 5 | **Email/phone in address fields in CRM** — wrong semantic mapping | Data in non-intuitive positions, complicates maintenance | Add dedicated `EMAIL (X(80))` and `PHONE (X(15))` fields to the customer record |
 
 ---
@@ -1516,7 +1443,7 @@ make all
 #   bin/BANKACCT.so, BANKTRAN.so ... (dynamic modules)
 #   bin/bankmain                     (main executable)
 
-# Clean everything (WARNING: deletes .DAT, .LOG and .TXT files)
+# Remove build artifacts only
 make clean
 ```
 
@@ -1563,7 +1490,7 @@ Interactive execution directly in the terminal with native COBOL menus.
 | `make acceptance` | Compiles + runs E2E regression tests |
 | `make acceptance-fast` | Runs tests without recompiling |
 | `make acceptance-finance` | Runs financial regression tests |
-| `make clean` | Removes `bin/`, `*.DAT`, `*.DAT.*`, `*.LOG`, `*.TXT` |
+| `make clean` | Removes `bin/` build artifacts only |
 | `make install` | Copies `bankmain` to `/usr/local/bin` |
 
 ### Compilation Flags
@@ -1751,3 +1678,74 @@ YYYYMMDD HHMMSS OP:[option] COD:[return_code]
 ```
 
 </div>
+## 🧩 Additional Modules (FX to Donations)
+
+<details>
+<summary>▶️ <strong>Click to expand / collapse this section</strong></summary>
+
+> 21 modules added on top of the original 15, completing menu options **E–G, I–Z** (a full A–Z banking suite). Each module owns a dedicated indexed `.DAT` file — zero changes to the original `BANKACCT.DAT` schema.
+
+<details>
+<summary><strong>💱 E–G — Exchange, Insurance, Consortium</strong> (BANKFX · BANKSEG · BANKCONS)</summary>
+
+| Module | Menu | Purpose | Key Operations |
+|--------|------|---------|----------------|
+| **BANKFX** | E | Foreign exchange & currency conversion | Buy/sell quotes (USD/EUR/GBP/ARS…), spread simulation, IOF calculation, conversion history |
+| **BANKSEG** | F | Insurance (life, home, auto, travel) | Quote simulation by profile, policy contracting, premium payment, claim opening, policy query |
+| **BANKCONS** | G | Consortium (vehicle/property/services) | Group simulation, enrollment, bid (lance) registration, contemplation draw, installment payment |
+
+</details>
+
+<details>
+<summary><strong>🏦 I–M — Pension, Debit, Capitalization, Limits, Notifications</strong> (BANKPREV · BANKDEB · BANKCAP · BANKLIM · BANKNOTIF)</summary>
+
+| Module | Menu | Purpose | Key Operations |
+|--------|------|---------|----------------|
+| **BANKPREV** | I | Private pension (PGBL/VGBL) | Plan contracting, contributions, balance/yield query, simulated redemption, tax-regime comparison |
+| **BANKDEB** | J | Automatic debit registration | Register/cancel recurring debits (utilities, subscriptions), due-date query, payment history |
+| **BANKCAP** | K | Capitalization bonds (títulos de capitalização) | Plan purchase, monthly draw simulation, redemption, query of active titles |
+| **BANKLIM** | L | Credit-limit management | Limit consultation, increase request (income-based scoring), temporary limit, usage statement |
+| **BANKNOTIF** | M | Notifications & alerts center | Preference configuration (SMS/email/push), alert history, mark as read, low-balance/due-date triggers |
+
+</details>
+
+<details>
+<summary><strong>🧾 N–R — Income Tax, Chequebook, FGTS, Collection, Overdraft</strong> (BANKTAX · BANKCHQ · BANKFGTS · BANKCOB · BANKOVD)</summary>
+
+| Module | Menu | Purpose | Key Operations |
+|--------|------|---------|----------------|
+| **BANKTAX** | N | Annual income-tax statement (IR) | Annual earnings report (rendimentos/IRRF), deductible-expenses summary, DARF simulation, declaration status |
+| **BANKCHQ** | O | Chequebook management | Booklet request, individual cheque query, sustação (stop payment), usage history |
+| **BANKFGTS** | P | FGTS consultation & withdrawal simulation | Balance query, monthly-yield statement, birthday-withdrawal (saque-aniversário) simulation, withdrawal request |
+| **BANKCOB** | Q | Bank collection (cobrança registrada) | Registered-slip issuance, payer query, settlement/write-off, overdue-portfolio report |
+| **BANKOVD** | R | Overdraft / revolving credit (cheque especial) | Limit contracting, usage simulation with daily IOF + interest, statement, settlement |
+
+</details>
+
+<details>
+<summary><strong>💰 S–W — Savings Goals, Payroll Loan, Score, Cashback, Renegotiation</strong> (BANKPOUP · BANKCONSIG · BANKSCORE · BANKCASHBACK · BANKRENEG)</summary>
+
+| Module | Menu | Purpose | Key Operations |
+|--------|------|---------|----------------|
+| **BANKPOUP** | S | Savings goals (caixinhas/cofrinhos) | Create goal (name/target/deadline), deposit, withdraw, progress query (% of goal, simulated 105% CDI yield), close with refund |
+| **BANKCONSIG** | T | Payroll loan (crédito consignado) | Margin check (30%/35% legal cap), simulation by convênio (INSS/Servidor/Militar/CLT rates), contracting, instalment payment, early settlement (8% discount) |
+| **BANKSCORE** | U | Credit-score engine (0–1000) | Score query/recalculation (income, punctuality, relationship time, indebtedness factors), A–E classification, factor breakdown, debt-impact simulation, improvement tips |
+| **BANKCASHBACK** | V | Cashback & loyalty program | Purchase registration with category-based % (supermarket 2%/fuel 3%/pharmacy 4%/restaurant 1.5%/other 0.5%), balance query, redemption, points catalog, Bronze→Platinum tiers |
+| **BANKRENEG** | W | Debt renegotiation | Simulation with overdue-tiered discount (10–70%), agreement closing, query, instalment payment, cash settlement (extra 10% discount) |
+
+</details>
+
+<details>
+<summary><strong>🏢 X–Z — Portability, PJ/MEI Account, Donations</strong> (BANKPORT · BANKPJ · BANKDOA)</summary>
+
+| Module | Menu | Purpose | Key Operations |
+|--------|------|---------|----------------|
+| **BANKPORT** | X | Portability (salary/credit/account) | Salary-portability request, credit/loan portability with rate comparison & savings estimate, account portability (PIX/auto-debit migration), request query/cancellation |
+| **BANKPJ** | Y | Digital business account (PJ/MEI) | Account opening (CNPJ, MEI/SIMPLES/PRESUMIDO regime with auto limit R$ 81k/R$ 4.8M), data query, DAS guide emission, monthly-revenue registration with limit alert, accountant report, tax-bracket info |
+| **BANKDOA** | Z | Donations & social contributions | One-time/recurring donation, history with totals, IR-deductible receipt emission, partner-institutions list, recurring-donation cancellation |
+
+</details>
+
+---
+
+</details>

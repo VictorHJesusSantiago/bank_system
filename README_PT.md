@@ -51,7 +51,7 @@
 
 ---
 
-## 📑 Sumário
+## 📑 Índice
 
 <details>
 <summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
@@ -242,153 +242,45 @@ flowchart LR
 
 </details>
 
-## 🧱 Núcleo transacional e segurança
-
-O legado COBOL é complementado por `bank_core.py`, que mantém a fonte de
-verdade financeira em `BANKCORE.db` usando SQLite em modo WAL, `synchronous =
-FULL` e transações `BEGIN IMMEDIATE`.
-
-Recursos implementados:
-
-- razão de partidas dobradas e plano de contas;
-- valores exclusivamente em centavos, sem `float`;
-- idempotência, UUID global, rollback e recuperação pelo journal;
-- saldos contábil, disponível, bloqueado e projetado;
-- reservas, captura, liberação, compensação futura e estornos parciais;
-- histórico de saldo e auditoria encadeados por SHA-256;
-- reconciliação, fechamento diário/mensal, integridade, `REINDEX` e backup;
-- liquidação dos módulos satélite e agendamentos recorrentes;
-- Argon2id, bloqueio progressivo, sessões, TOTP, códigos de recuperação;
-- RBAC, titularidade/procuração, papéis PJ e autorização por quatro olhos;
-- outbox local para simular e-mail, SMS e notificações sem serviços externos.
-
-`bank_advanced.py` acrescenta:
-
-- cofre AES-256-GCM, rotação de chaves e backups criptografados testáveis;
-- tokenização de PAN, cartão virtual rotativo sem persistência de CVV e chaves
-  PIX criptográficas;
-- mascaramento de CPF/CNPJ, cartão, telefone e e-mail;
-- rate limit, favorecido em quarentena, dispositivos confiáveis, blocklist,
-  regras antifraude, modo rua, código de coerção, casos e contestações;
-- cadastro único KYC, PII/documentos criptografados, validação CPF/CNPJ,
-  prova de vida sandbox, beneficiário final, consentimentos, timeline e SLA;
-- contas conjuntas, de menor, universitárias, básicas, pré-pagas, PJ,
-  subcontas e multimoeda, pacotes, limites, bloqueios e encerramento;
-- busca de extratos, OFX, máquina de estados, metadados, anexos criptografados,
-  comprovantes e lotes PJ com aprovação.
-
-`bank_pix.py` implementa o sandbox PIX integrado ao razão:
-
-- ciclo de vida de chaves CPF/CNPJ/e-mail/telefone/EVP, portabilidade e posse;
-- confirmação de recebedor, limites diurno/noturno/favorecido e contatos;
-- payload EMV com CRC16, Copia e Cola e QR estático/dinâmico;
-- cobrança aberta/fixa, vencimento, juros, multa e desconto;
-- transferência, aproximação demonstrativa, E2E ID e comprovante;
-- devolução total/parcial, solicitação, disputa e bloqueio cautelar;
-- webhooks assinados, conciliação e histórico persistente.
-
-`bank_openfinance.py` implementa o sandbox Open Finance:
-
-- servidor HTTP local e aplicação testável sem socket;
-- clientes de API, autenticação, escopos e rate limit;
-- consentimento com autenticação, confirmação, validade, revogação e histórico;
-- compartilhamento de cadastro, contas, extratos, cartões, crédito,
-  investimentos, câmbio, previdência e seguros;
-- importação simulada, agregador e visão financeira multibanco;
-- iniciação idempotente de pagamento e encaminhamento de crédito;
-- certificados Ed25519, assinatura/verificação e logs com correlation ID;
-- OpenAPI 3.1, health/readiness e dados sintéticos determinísticos.
-
-`bank_platform.py` acrescenta serviços operacionais:
-
-- categorização, divisão de compras, orçamentos, metas e saúde financeira;
-- notificações persistentes, preferências, templates e suporte com SLA;
-- inventário de dados, requisições LGPD, exportação, legal hold e incidentes;
-- políticas e casos de compliance, detecção de fracionamento e protocolos;
-- dashboards contábeis reais, configurações e relatórios assinados por digest.
-
-Instalação e validação:
-
-```bash
-make core-deps
-make core-test
-python3 bank_core_cli.py init
-```
-
-A CLI JSON `bank_core_cli.py` é a ponte estável para automações e módulos
-COBOL. Execute `python3 bank_core_cli.py --help` para consultar as operações.
-O `BANKMAIN` exige login pelo `bank_security_console.py` antes de exibir o menu.
-
-## 🛠️ Stack Tecnológico
+## 🛠️ Stack Tecnológica
 
 <details>
-<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+<summary>Clique para expandir / recolher esta seção</summary>
 
-<table>
-<thead>
-<tr>
-<th>Camada</th>
-<th>Tecnologia</th>
-<th>Versão</th>
-<th>Propósito</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>🔧 <strong>Runtime</strong></td>
-<td>GnuCOBOL</td>
-<td>3.x</td>
-<td>Compilação e execução dos módulos COBOL como shared objects</td>
-</tr>
-<tr>
-<td>🖥️ <strong>GUI</strong></td>
-<td>Python 3 + tkinter</td>
-<td>3.8+</td>
-<td>Interface gráfica nativa multiplataforma com fluxos guiados</td>
-</tr>
-<tr>
-<td>💾 <strong>Storage</strong></td>
-<td>ISAM / BDB / VBISAM</td>
-<td>—</td>
-<td>Arquivos indexados para acesso sequencial e randômico por chave</td>
-</tr>
-<tr>
-<td>🔗 <strong>IPC</strong></td>
-<td>subprocess + pty</td>
-<td>—</td>
-<td>Comunicação GUI↔COBOL via stdin/stdout e pseudo-terminal para testes</td>
-</tr>
-<tr>
-<td>🏗️ <strong>Build</strong></td>
-<td>GNU Make</td>
-<td>—</td>
-<td>Compilação incremental dos módulos .so e executável principal</td>
-</tr>
-<tr>
-<td>🧪 <strong>Testing</strong></td>
-<td>Python + pty</td>
-<td>—</td>
-<td>Testes E2E via pseudo-terminal — sem mocks, binário real</td>
-</tr>
-<tr>
-<td>⚙️ <strong>Flags</strong></td>
-<td>COB_CFLAGS</td>
-<td>—</td>
-<td><code>-D_FORTIFY_SOURCE=3 -ggdb3 -finline-functions -fsigned-char</code></td>
-</tr>
-<tr>
-<td>🐧 <strong>Platform</strong></td>
-<td>Linux / WSL2</td>
-<td>Ubuntu 20+</td>
-<td>Ambiente de compilação e execução; GUI suporta Windows via WSL</td>
-</tr>
-</tbody>
-</table>
+Consulte o manifesto do projeto e as instruções de instalação existentes para confirmar versões e dependências opcionais.
 
----
+| Layer | Technology | Version | Purpose |
+|---|---|---|---|
+| Runtime | See project manifest | Configured version | Execute the application |
+| Data | See repository configuration | Configured version | Persist or exchange project data |
 
 </details>
 
+
+---
+
+<div align="center">
+
+---
+
+### 🏦 Banco COBOL S/A
+
+*Desenvolvido com rigor técnico, precisão financeira e respeito ao legado*
+
+[![GnuCOBOL](https://img.shields.io/badge/Powered%20by-GnuCOBOL-005CA5?style=flat-square&logo=gnu&logoColor=white)](https://gnucobol.sourceforge.io/)
+[![Python](https://img.shields.io/badge/GUI-Python%20tkinter-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![ISAM](https://img.shields.io/badge/Storage-ISAM%20Indexed%20Files-6DB33F?style=flat-square)](https://en.wikipedia.org/wiki/ISAM)
+[![Precision](https://img.shields.io/badge/Precision-COMP--3%20Packed%20Decimal-FF6B35?style=flat-square)]()
+[![252](https://img.shields.io/badge/Investment-252%20dias%20úteis%20ANBIMA-8B5CF6?style=flat-square)]()
+
+<br/>
+
+```
+"The reports of COBOL's death have been greatly exaggerated."
+— Toda empresa Fortune 500 que ainda processa trilhões de dólares em COBOL.
+```
+
+</div>
 ## 🎨 Padrões de Projeto Aplicados
 
 <details>
@@ -741,10 +633,9 @@ valor_liq   = valor_bruto - imposto
 | Operação | Código | Descrição |
 |----------|--------|-----------|
 | Estatísticas Gerais | `01` | Contagem total de registros em CONTAS, TRANS e CLIENTES via full-scan |
-| Limpar Log | `02` | Trunca `BANKAUDT.LOG` (OPEN OUTPUT → fecha) |
+| Voltar | `00` | Retorna ao menu anterior |
 
-> [!WARNING]
-> A operação **Limpar Log** apaga permanentemente a trilha de auditoria. Em produção real, o log deve ser imutável e arquivado externamente.
+O menu administrativo não permite apagar o log. Mantenha os registros de auditoria em modo append-only e arquive-os fora da aplicação com acesso de escrita restrito.
 
 ---
 
@@ -851,78 +742,6 @@ valor_liq   = valor_bruto - imposto
 ```bash
 make export-deps   # pip install openpyxl fpdf2
 ```
-
----
-
-</details>
-
-## 🧩 Módulos Adicionais (FX a Doações)
-
-<details>
-<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
-
-> 21 módulos adicionados aos 15 originais, completando as opções de menu **E–G, I–Z** (suíte bancária completa de A a Z). Cada módulo possui seu próprio arquivo indexado `.DAT` — nenhuma alteração no schema do `BANKACCT.DAT` original.
-
-<details>
-<summary><strong>💱 E–G — Câmbio, Seguros, Consórcio</strong> (BANKFX · BANKSEG · BANKCONS)</summary>
-
-| Módulo | Menu | Finalidade | Operações Principais |
-|--------|------|------------|----------------------|
-| **BANKFX** | E | Câmbio e conversão de moedas | Cotações compra/venda (USD/EUR/GBP/ARS…), simulação de spread, cálculo de IOF, histórico de conversões |
-| **BANKSEG** | F | Seguros (vida, residencial, auto, viagem) | Simulação de cotação por perfil, contratação de apólice, pagamento de prêmio, abertura de sinistro, consulta de apólices |
-| **BANKCONS** | G | Consórcio (veículos/imóveis/serviços) | Simulação de grupo, adesão, registro de lance, sorteio de contemplação, pagamento de parcelas |
-
-</details>
-
-<details>
-<summary><strong>🏦 I–M — Previdência, Débito, Capitalização, Limites, Notificações</strong> (BANKPREV · BANKDEB · BANKCAP · BANKLIM · BANKNOTIF)</summary>
-
-| Módulo | Menu | Finalidade | Operações Principais |
-|--------|------|------------|----------------------|
-| **BANKPREV** | I | Previdência privada (PGBL/VGBL) | Contratação de plano, aportes, consulta de saldo/rentabilidade, simulação de resgate, comparação de regimes tributários |
-| **BANKDEB** | J | Cadastro de débito automático | Cadastrar/cancelar débitos recorrentes (concessionárias, assinaturas), consulta de vencimentos, histórico de pagamentos |
-| **BANKCAP** | K | Títulos de capitalização | Compra de plano, simulação de sorteio mensal, resgate, consulta de títulos ativos |
-| **BANKLIM** | L | Gestão de limites de crédito | Consulta de limite, solicitação de aumento (score por renda), limite temporário, extrato de uso |
-| **BANKNOTIF** | M | Central de notificações e alertas | Configuração de preferências (SMS/email/push), histórico de alertas, marcar como lido, gatilhos de saldo baixo/vencimento |
-
-</details>
-
-<details>
-<summary><strong>🧾 N–R — Informe de Rendimentos, Cheques, FGTS, Cobrança, Cheque Especial</strong> (BANKTAX · BANKCHQ · BANKFGTS · BANKCOB · BANKOVD)</summary>
-
-| Módulo | Menu | Finalidade | Operações Principais |
-|--------|------|------------|----------------------|
-| **BANKTAX** | N | Informe de Rendimentos (IR) anual | Relatório anual de rendimentos/IRRF, resumo de despesas dedutíveis, simulação de DARF, status da declaração |
-| **BANKCHQ** | O | Gestão de talão de cheques | Solicitação de talão, consulta de cheque individual, sustação, histórico de uso |
-| **BANKFGTS** | P | Consulta FGTS e simulação de saque | Consulta de saldo, extrato de rendimento mensal, simulação de saque-aniversário, solicitação de saque |
-| **BANKCOB** | Q | Cobrança bancária registrada | Emissão de boleto registrado, consulta de pagador, baixa/liquidação, relatório de carteira em atraso |
-| **BANKOVD** | R | Cheque especial / crédito rotativo | Contratação de limite, simulação de uso com IOF diário + juros, extrato, liquidação |
-
-</details>
-
-<details>
-<summary><strong>💰 S–W — Caixinhas, Consignado, Score, Cashback, Renegociação</strong> (BANKPOUP · BANKCONSIG · BANKSCORE · BANKCASHBACK · BANKRENEG)</summary>
-
-| Módulo | Menu | Finalidade | Operações Principais |
-|--------|------|------------|----------------------|
-| **BANKPOUP** | S | Caixinhas/cofrinhos (metas de poupança) | Criar meta (nome/valor/prazo), depositar, sacar, consulta de progresso (% da meta, rendimento simulado de 105% do CDI), encerrar com devolução |
-| **BANKCONSIG** | T | Crédito consignado | Verificação de margem (limite legal 30%/35%), simulação por convênio (taxas INSS/Servidor/Militar/CLT), contratação, pagamento de parcela, quitação antecipada (desconto de 8%) |
-| **BANKSCORE** | U | Motor de score de crédito (0–1000) | Consulta/recálculo de score (renda, pontualidade, tempo de relacionamento, endividamento), classificação A–E, detalhamento de fatores, simulação de impacto de dívidas, dicas de melhoria |
-| **BANKCASHBACK** | V | Cashback e programa de fidelidade | Registro de compra com % por categoria (supermercado 2%/combustível 3%/farmácia 4%/restaurante 1,5%/outros 0,5%), consulta de saldo, resgate, catálogo de pontos, níveis Bronze→Platina |
-| **BANKRENEG** | W | Renegociação de dívidas | Simulação com desconto escalonado por dias em atraso (10–70%), fechamento de acordo, consulta, pagamento de parcela, quitação à vista (desconto adicional de 10%) |
-
-</details>
-
-<details>
-<summary><strong>🏢 X–Z — Portabilidade, Conta PJ/MEI, Doações</strong> (BANKPORT · BANKPJ · BANKDOA)</summary>
-
-| Módulo | Menu | Finalidade | Operações Principais |
-|--------|------|------------|----------------------|
-| **BANKPORT** | X | Portabilidade (salário/crédito/conta) | Solicitação de portabilidade salarial, portabilidade de crédito com comparação de taxas e estimativa de economia, portabilidade de conta (migração de PIX/débito automático), consulta/cancelamento de solicitações |
-| **BANKPJ** | Y | Conta digital PJ/MEI | Abertura de conta (CNPJ, regime MEI/SIMPLES/PRESUMIDO com limite automático de R$ 81 mil/R$ 4,8 milhões), consulta de dados, emissão de guia DAS, registro de faturamento mensal com alerta de limite, relatório para contador, faixas de enquadramento |
-| **BANKDOA** | Z | Doações e contribuições sociais | Doação única/recorrente, histórico com totais, emissão de recibo dedutível do IR, lista de instituições parceiras, cancelamento de doação recorrente |
-
-</details>
 
 ---
 
@@ -1150,7 +969,7 @@ flowchart TD
 
 </details>
 
-## ⚡ Requisitos Não-Funcionais
+## ⚡ Requisitos Não Funcionais
 
 <details>
 <summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
@@ -1518,43 +1337,95 @@ flowchart TD
 </details>
 
 ## 🔐 Segurança
-
 <details>
-<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+<summary>Clique para expandir / recolher esta se??o</summary>
 
-### Controles Implementados
+O legado COBOL é complementado por `bank_core.py`, que mantém a fonte de
+verdade financeira em `BANKCORE.db` usando SQLite em modo WAL, `synchronous =
+FULL` e transações `BEGIN IMMEDIATE`.
 
-| Controle | Onde | Mecanismo |
-|----------|------|-----------|
-| 🔏 **Validação de Identidade** | BANKACCT | CPF com algoritmo completo (2 DV) + rejeição de sequências inválidas |
-| 🔒 **Controle de Status** | BANKTRAN, BANKTRF, BANKPAY | `STATUS = 'A'` verificado antes de qualquer débito/crédito |
-| 🛡️ **Validação de Saldo** | BANKTRAN, BANKTRF, BANKPAY | `disponível = saldo + limite` verificado antes de cada operação |
-| ⏰ **Limite PIX Noturno** | BANKTRAN | R$ 1.000 entre 22h00–06h00 via `CURRENT-DATE(9:4)` |
-| 🔑 **Validação de Boleto** | BANKPAY | Módulo 10 obrigatório — rejeita boletos inválidos antes do débito |
-| 📋 **Trilha de Auditoria** | BANKMAIN | Cada operação do menu registrada em `BANKAUDT.LOG` com timestamp |
-| 🆔 **IDs Únicos de Transação** | BANKTRAN, BANKTRF | `YYYYMMDDHHMMSS × 10 + seq` — sem colisão entre sessões |
-| 🔄 **REWRITE Condicional** | BANKACCT | Bloqueio/Desbloqueio somente grava quando status efetivamente muda |
-| 🏗️ **Hardening de Compilação** | Makefile | `-D_FORTIFY_SOURCE=3 -fsigned-char -ggdb3 -pipe -Wno-pointer-sign` |
-| 📊 **Contagem de Erros** | BANKMAIN | `WS-CTR-ERROS` incrementado a cada falha detectada na sessão |
+Recursos implementados:
 
-### Limitações de Segurança Conhecidas
+- razão de partidas dobradas e plano de contas;
+- valores exclusivamente em centavos, sem `float`;
+- idempotência, UUID global, rollback e recuperação pelo journal;
+- saldos contábil, disponível, bloqueado e projetado;
+- reservas, captura, liberação, compensação futura e estornos parciais;
+- histórico de saldo e auditoria encadeados por SHA-256;
+- reconciliação, fechamento diário/mensal, integridade, `REINDEX` e backup;
+- liquidação dos módulos satélite e agendamentos recorrentes;
+- Argon2id, bloqueio progressivo, sessões, TOTP, códigos de recuperação;
+- RBAC, titularidade/procuração, papéis PJ e autorização por quatro olhos;
+- outbox local para simular e-mail, SMS e notificações sem serviços externos.
 
-> [!CAUTION]
-> As seguintes limitações existem no sistema atual. **Não use em produção sem endereçá-las.**
+`bank_advanced.py` acrescenta:
 
-| # | Limitação | Impacto | Recomendação |
-|---|-----------|---------|--------------|
-| 🟡 1 | **Autenticação parcial** — `BANKAUTH.cob` implementa login CPF+senha (máx 3 tentativas), 2FA e troca de PIN, mas a senha é comparada em texto simples (primeiros 8 chars) | Funcional para demos; produção exige SHA-256 via módulo C | Integrar módulo C de hashing (bcrypt/Argon2) via `CALL` |
-| 🔴 2 | **Transferências não atômicas** — débito e crédito são dois REWRITEs independentes | Risco de perda de fundos se o processo morrer entre os dois escritas | Implementar journaling antes-depois ou adaptar 2-Phase Commit |
-| 🟡 3 | **Session ID previsível** — gerado com `RANDOM(DATA_ATUAL)` — mesma semente no mesmo dia | Sessões do mesmo dia têm IDs idênticos | Usar `/dev/urandom` via módulo utilitário em C |
-| 🟡 4 | **Log de auditoria deletável** — `3000-LIMPAR-LOG` em BANKADM trunca `BANKAUDT.LOG` | Um operador pode apagar evidências de fraude | Remover a operação do menu ou tornar o log append-only com permissões restritivas |
-| 🟠 5 | **Email/telefone em campos de endereço no CRM** — mapeamento semântico incorreto | Dados em posições não intuitivas, dificulta manutenção | Adicionar campos `EMAIL (X(80))` e `TELEFONE (X(15))` ao registro de cliente |
+- cofre AES-256-GCM, rotação de chaves e backups criptografados testáveis;
+- tokenização de PAN, cartão virtual rotativo sem persistência de CVV e chaves
+  PIX criptográficas;
+- mascaramento de CPF/CNPJ, cartão, telefone e e-mail;
+- rate limit, favorecido em quarentena, dispositivos confiáveis, blocklist,
+  regras antifraude, modo rua, código de coerção, casos e contestações;
+- cadastro único KYC, PII/documentos criptografados, validação CPF/CNPJ,
+  prova de vida sandbox, beneficiário final, consentimentos, timeline e SLA;
+- contas conjuntas, de menor, universitárias, básicas, pré-pagas, PJ,
+  subcontas e multimoeda, pacotes, limites, bloqueios e encerramento;
+- busca de extratos, OFX, máquina de estados, metadados, anexos criptografados,
+  comprovantes e lotes PJ com aprovação.
 
----
+`bank_pix.py` implementa o sandbox PIX integrado ao razão:
+
+- ciclo de vida de chaves CPF/CNPJ/e-mail/telefone/EVP, portabilidade e posse;
+- confirmação de recebedor, limites diurno/noturno/favorecido e contatos;
+- payload EMV com CRC16, Copia e Cola e QR estático/dinâmico;
+- cobrança aberta/fixa, vencimento, juros, multa e desconto;
+- transferência, aproximação demonstrativa, E2E ID e comprovante;
+- devolução total/parcial, solicitação, disputa e bloqueio cautelar;
+- webhooks assinados, conciliação e histórico persistente.
+
+`bank_openfinance.py` implementa o sandbox Open Finance:
+
+- servidor HTTP local e aplicação testável sem socket;
+- clientes de API, autenticação, escopos e rate limit;
+- consentimento com autenticação, confirmação, validade, revogação e histórico;
+- compartilhamento de cadastro, contas, extratos, cartões, crédito,
+  investimentos, câmbio, previdência e seguros;
+- importação simulada, agregador e visão financeira multibanco;
+- iniciação idempotente de pagamento e encaminhamento de crédito;
+- certificados Ed25519, assinatura/verificação e logs com correlation ID;
+- OpenAPI 3.1, health/readiness e dados sintéticos determinísticos.
+
+`bank_platform.py` acrescenta serviços operacionais:
+
+- categorização, divisão de compras, orçamentos, metas e saúde financeira;
+- notificações persistentes, preferências, templates e suporte com SLA;
+- inventário de dados, requisições LGPD, exportação, legal hold e incidentes;
+- políticas e casos de compliance, detecção de fracionamento e protocolos;
+- dashboards contábeis reais, configurações e relatórios assinados por digest.
+
+Instalação e validação:
+
+```bash
+make core-deps
+make core-test
+python3 bank_core_cli.py init
+```
+
+A CLI JSON `bank_core_cli.py` é a ponte estável para automações e módulos
+COBOL. Execute `python3 bank_core_cli.py --help` para consultar as operações.
+O `BANKMAIN` exige login pelo `bank_security_console.py` antes de exibir o menu.
+Nos comandos `create-user` e `login`, a senha é solicitada no terminal; em
+automações, use `--password-stdin` com um canal/arquivo protegido. Exemplo:
+
+```sh
+python3 bank_core_cli.py login usuario --password-stdin < /run/secrets/bank-password
+```
+
+A sintaxe antiga com senha posicional foi removida. `login` grava a sessão em
+`BANKSESSION.TMP` e não imprime tokens no JSON de saída.
 
 </details>
-
-## 🚀 Instalação e Execução
+## 🚀 Instalação & Execução
 
 <details>
 <summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
@@ -1581,7 +1452,7 @@ make all
 #   bin/BANKACCT.so, BANKTRAN.so ... (módulos dinâmicos)
 #   bin/bankmain                     (executável principal)
 
-# Limpar tudo (ATENÇÃO: apaga .DAT, .LOG e .TXT)
+# Limpar somente artefatos de build
 make clean
 ```
 
@@ -1628,7 +1499,7 @@ Execução interativa diretamente no terminal com menus COBOL nativos.
 | `make acceptance` | Compila + executa testes de regressão E2E |
 | `make acceptance-fast` | Executa testes sem recompilar |
 | `make acceptance-finance` | Executa testes de regressão financeira |
-| `make clean` | Remove `bin/`, `*.DAT`, `*.DAT.*`, `*.LOG`, `*.TXT` |
+| `make clean` | Remove somente os artefatos de build em `bin/` |
 | `make install` | Copia `bankmain` para `/usr/local/bin` |
 
 ### Flags de Compilação
@@ -1721,7 +1592,7 @@ Quando menos de 2 contas ativas são encontradas nos últimos 3 dias, a suíte c
 
 </details>
 
-## 📊 Métricas e Monitoramento
+## 📊 Métricas & Monitoramento
 
 <details>
 <summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
@@ -1792,27 +1663,181 @@ YYYYMMDD HHMMSS OP:[opcao] COD:[codigo_retorno]
 
 </details>
 
+## 🛠️ Stack Tecnológico
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+<table>
+<thead>
+<tr>
+<th>Camada</th>
+<th>Tecnologia</th>
+<th>Versão</th>
+<th>Propósito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🔧 <strong>Runtime</strong></td>
+<td>GnuCOBOL</td>
+<td>3.x</td>
+<td>Compilação e execução dos módulos COBOL como shared objects</td>
+</tr>
+<tr>
+<td>🖥️ <strong>GUI</strong></td>
+<td>Python 3 + tkinter</td>
+<td>3.8+</td>
+<td>Interface gráfica nativa multiplataforma com fluxos guiados</td>
+</tr>
+<tr>
+<td>💾 <strong>Storage</strong></td>
+<td>ISAM / BDB / VBISAM</td>
+<td>—</td>
+<td>Arquivos indexados para acesso sequencial e randômico por chave</td>
+</tr>
+<tr>
+<td>🔗 <strong>IPC</strong></td>
+<td>subprocess + pty</td>
+<td>—</td>
+<td>Comunicação GUI↔COBOL via stdin/stdout e pseudo-terminal para testes</td>
+</tr>
+<tr>
+<td>🏗️ <strong>Build</strong></td>
+<td>GNU Make</td>
+<td>—</td>
+<td>Compilação incremental dos módulos .so e executável principal</td>
+</tr>
+<tr>
+<td>🧪 <strong>Testing</strong></td>
+<td>Python + pty</td>
+<td>—</td>
+<td>Testes E2E via pseudo-terminal — sem mocks, binário real</td>
+</tr>
+<tr>
+<td>⚙️ <strong>Flags</strong></td>
+<td>COB_CFLAGS</td>
+<td>—</td>
+<td><code>-D_FORTIFY_SOURCE=3 -ggdb3 -finline-functions -fsigned-char</code></td>
+</tr>
+<tr>
+<td>🐧 <strong>Platform</strong></td>
+<td>Linux / WSL2</td>
+<td>Ubuntu 20+</td>
+<td>Ambiente de compilação e execução; GUI suporta Windows via WSL</td>
+</tr>
+</tbody>
+</table>
+
 ---
 
-<div align="center">
+</details>
+
+## 🧩 Módulos Adicionais (FX a Doações)
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+> 21 módulos adicionados aos 15 originais, completando as opções de menu **E–G, I–Z** (suíte bancária completa de A a Z). Cada módulo possui seu próprio arquivo indexado `.DAT` — nenhuma alteração no schema do `BANKACCT.DAT` original.
+
+<details>
+<summary><strong>💱 E–G — Câmbio, Seguros, Consórcio</strong> (BANKFX · BANKSEG · BANKCONS)</summary>
+
+| Módulo | Menu | Finalidade | Operações Principais |
+|--------|------|------------|----------------------|
+| **BANKFX** | E | Câmbio e conversão de moedas | Cotações compra/venda (USD/EUR/GBP/ARS…), simulação de spread, cálculo de IOF, histórico de conversões |
+| **BANKSEG** | F | Seguros (vida, residencial, auto, viagem) | Simulação de cotação por perfil, contratação de apólice, pagamento de prêmio, abertura de sinistro, consulta de apólices |
+| **BANKCONS** | G | Consórcio (veículos/imóveis/serviços) | Simulação de grupo, adesão, registro de lance, sorteio de contemplação, pagamento de parcelas |
+
+</details>
+
+<details>
+<summary><strong>🏦 I–M — Previdência, Débito, Capitalização, Limites, Notificações</strong> (BANKPREV · BANKDEB · BANKCAP · BANKLIM · BANKNOTIF)</summary>
+
+| Módulo | Menu | Finalidade | Operações Principais |
+|--------|------|------------|----------------------|
+| **BANKPREV** | I | Previdência privada (PGBL/VGBL) | Contratação de plano, aportes, consulta de saldo/rentabilidade, simulação de resgate, comparação de regimes tributários |
+| **BANKDEB** | J | Cadastro de débito automático | Cadastrar/cancelar débitos recorrentes (concessionárias, assinaturas), consulta de vencimentos, histórico de pagamentos |
+| **BANKCAP** | K | Títulos de capitalização | Compra de plano, simulação de sorteio mensal, resgate, consulta de títulos ativos |
+| **BANKLIM** | L | Gestão de limites de crédito | Consulta de limite, solicitação de aumento (score por renda), limite temporário, extrato de uso |
+| **BANKNOTIF** | M | Central de notificações e alertas | Configuração de preferências (SMS/email/push), histórico de alertas, marcar como lido, gatilhos de saldo baixo/vencimento |
+
+</details>
+
+<details>
+<summary><strong>🧾 N–R — Informe de Rendimentos, Cheques, FGTS, Cobrança, Cheque Especial</strong> (BANKTAX · BANKCHQ · BANKFGTS · BANKCOB · BANKOVD)</summary>
+
+| Módulo | Menu | Finalidade | Operações Principais |
+|--------|------|------------|----------------------|
+| **BANKTAX** | N | Informe de Rendimentos (IR) anual | Relatório anual de rendimentos/IRRF, resumo de despesas dedutíveis, simulação de DARF, status da declaração |
+| **BANKCHQ** | O | Gestão de talão de cheques | Solicitação de talão, consulta de cheque individual, sustação, histórico de uso |
+| **BANKFGTS** | P | Consulta FGTS e simulação de saque | Consulta de saldo, extrato de rendimento mensal, simulação de saque-aniversário, solicitação de saque |
+| **BANKCOB** | Q | Cobrança bancária registrada | Emissão de boleto registrado, consulta de pagador, baixa/liquidação, relatório de carteira em atraso |
+| **BANKOVD** | R | Cheque especial / crédito rotativo | Contratação de limite, simulação de uso com IOF diário + juros, extrato, liquidação |
+
+</details>
+
+<details>
+<summary><strong>💰 S–W — Caixinhas, Consignado, Score, Cashback, Renegociação</strong> (BANKPOUP · BANKCONSIG · BANKSCORE · BANKCASHBACK · BANKRENEG)</summary>
+
+| Módulo | Menu | Finalidade | Operações Principais |
+|--------|------|------------|----------------------|
+| **BANKPOUP** | S | Caixinhas/cofrinhos (metas de poupança) | Criar meta (nome/valor/prazo), depositar, sacar, consulta de progresso (% da meta, rendimento simulado de 105% do CDI), encerrar com devolução |
+| **BANKCONSIG** | T | Crédito consignado | Verificação de margem (limite legal 30%/35%), simulação por convênio (taxas INSS/Servidor/Militar/CLT), contratação, pagamento de parcela, quitação antecipada (desconto de 8%) |
+| **BANKSCORE** | U | Motor de score de crédito (0–1000) | Consulta/recálculo de score (renda, pontualidade, tempo de relacionamento, endividamento), classificação A–E, detalhamento de fatores, simulação de impacto de dívidas, dicas de melhoria |
+| **BANKCASHBACK** | V | Cashback e programa de fidelidade | Registro de compra com % por categoria (supermercado 2%/combustível 3%/farmácia 4%/restaurante 1,5%/outros 0,5%), consulta de saldo, resgate, catálogo de pontos, níveis Bronze→Platina |
+| **BANKRENEG** | W | Renegociação de dívidas | Simulação com desconto escalonado por dias em atraso (10–70%), fechamento de acordo, consulta, pagamento de parcela, quitação à vista (desconto adicional de 10%) |
+
+</details>
+
+<details>
+<summary><strong>🏢 X–Z — Portabilidade, Conta PJ/MEI, Doações</strong> (BANKPORT · BANKPJ · BANKDOA)</summary>
+
+| Módulo | Menu | Finalidade | Operações Principais |
+|--------|------|------------|----------------------|
+| **BANKPORT** | X | Portabilidade (salário/crédito/conta) | Solicitação de portabilidade salarial, portabilidade de crédito com comparação de taxas e estimativa de economia, portabilidade de conta (migração de PIX/débito automático), consulta/cancelamento de solicitações |
+| **BANKPJ** | Y | Conta digital PJ/MEI | Abertura de conta (CNPJ, regime MEI/SIMPLES/PRESUMIDO com limite automático de R$ 81 mil/R$ 4,8 milhões), consulta de dados, emissão de guia DAS, registro de faturamento mensal com alerta de limite, relatório para contador, faixas de enquadramento |
+| **BANKDOA** | Z | Doações e contribuições sociais | Doação única/recorrente, histórico com totais, emissão de recibo dedutível do IR, lista de instituições parceiras, cancelamento de doação recorrente |
+
+</details>
 
 ---
 
-### 🏦 Banco COBOL S/A
+</details>
 
-*Desenvolvido com rigor técnico, precisão financeira e respeito ao legado*
+## 🔐 Segurança
 
-[![GnuCOBOL](https://img.shields.io/badge/Powered%20by-GnuCOBOL-005CA5?style=flat-square&logo=gnu&logoColor=white)](https://gnucobol.sourceforge.io/)
-[![Python](https://img.shields.io/badge/GUI-Python%20tkinter-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
-[![ISAM](https://img.shields.io/badge/Storage-ISAM%20Indexed%20Files-6DB33F?style=flat-square)](https://en.wikipedia.org/wiki/ISAM)
-[![Precision](https://img.shields.io/badge/Precision-COMP--3%20Packed%20Decimal-FF6B35?style=flat-square)]()
-[![252](https://img.shields.io/badge/Investment-252%20dias%20úteis%20ANBIMA-8B5CF6?style=flat-square)]()
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
 
-<br/>
+### Controles Implementados
 
-```
-"The reports of COBOL's death have been greatly exaggerated."
-— Toda empresa Fortune 500 que ainda processa trilhões de dólares em COBOL.
-```
+| Controle | Onde | Mecanismo |
+|----------|------|-----------|
+| 🔏 **Validação de Identidade** | BANKACCT | CPF com algoritmo completo (2 DV) + rejeição de sequências inválidas |
+| 🔒 **Controle de Status** | BANKTRAN, BANKTRF, BANKPAY | `STATUS = 'A'` verificado antes de qualquer débito/crédito |
+| 🛡️ **Validação de Saldo** | BANKTRAN, BANKTRF, BANKPAY | `disponível = saldo + limite` verificado antes de cada operação |
+| ⏰ **Limite PIX Noturno** | BANKTRAN | R$ 1.000 entre 22h00–06h00 via `CURRENT-DATE(9:4)` |
+| 🔑 **Validação de Boleto** | BANKPAY | Módulo 10 obrigatório — rejeita boletos inválidos antes do débito |
+| 📋 **Trilha de Auditoria** | BANKMAIN | Cada operação do menu registrada em `BANKAUDT.LOG` com timestamp |
+| 🆔 **IDs Únicos de Transação** | BANKTRAN, BANKTRF | `YYYYMMDDHHMMSS × 10 + seq` — sem colisão entre sessões |
+| 🔄 **REWRITE Condicional** | BANKACCT | Bloqueio/Desbloqueio somente grava quando status efetivamente muda |
+| 🏗️ **Hardening de Compilação** | Makefile | `-D_FORTIFY_SOURCE=3 -fsigned-char -ggdb3 -pipe -Wno-pointer-sign` |
+| 📊 **Contagem de Erros** | BANKMAIN | `WS-CTR-ERROS` incrementado a cada falha detectada na sessão |
 
-</div>
+### Limitações de Segurança Conhecidas
+
+> [!CAUTION]
+> As seguintes limitações existem no sistema atual. **Não use em produção sem endereçá-las.**
+
+| # | Limitação | Impacto | Recomendação |
+|---|-----------|---------|--------------|
+| 🔴 1 | **Autorização não aplicada a cada operação** — `BANKMAIN` autentica pela camada Python, mas os módulos COBOL não propagam identidade/papel nem validam acesso por conta; comandos financeiros diretos da CLI também não exigem sessão | Um usuário autenticado ou chamador local da CLI pode operar números de conta sem autorização individual; não é seguro para uso multiusuário/produção | Propagar sessão validada e impor papel e acesso à conta em cada operação COBOL/Python; adicionar testes negativos antes de liberar |
+| 🔴 2 | **Transferências não atômicas** — débito e crédito são dois REWRITEs independentes | Risco de perda de fundos se o processo morrer entre os dois escritas | Implementar journaling antes-depois ou adaptar 2-Phase Commit |
+| 🟡 3 | **Session ID previsível** — gerado com `RANDOM(DATA_ATUAL)` — mesma semente no mesmo dia | Sessões do mesmo dia têm IDs idênticos | Usar `/dev/urandom` via módulo utilitário em C |
+| ✅ 4 | **Truncamento do log de auditoria** — o menu `BANKADM` truncava `BANKAUDT.LOG` | Um operador podia apagar evidências de fraude | Corrigido: removidas a opção e a rotina; arquivo externo append-only continua sendo requisito operacional |
+| 🟠 5 | **Email/telefone em campos de endereço no CRM** — mapeamento semântico incorreto | Dados em posições não intuitivas, dificulta manutenção | Adicionar campos `EMAIL (X(80))` e `TELEFONE (X(15))` ao registro de cliente |
+
+---
+
+</details>
